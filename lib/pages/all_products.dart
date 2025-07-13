@@ -1,6 +1,4 @@
-// ignore_for_file: avoid_print, unused_field, unnecessary_cast, unnecessary_this, unrelated_type_equality_checks
-
-// import 'dart:ffi';
+// ignore_for_file: avoid_print
 
 import 'package:flutter/material.dart';
 import 'package:app_1/controllers/product_controller.dart';
@@ -16,10 +14,10 @@ class AllProducts extends StatefulWidget {
 
 class _AllProductsState extends State<AllProducts> {
   final ProductController _productController = ProductController();
+
   late Future<Map<String, List<Map<String, dynamic>>>> _productDataFuture;
   List<Map<String, dynamic>>? _groupedData;
   String? _selectedCategory;
-  // final Bool _displayUI;
 
   @override
   void initState() {
@@ -43,21 +41,12 @@ class _AllProductsState extends State<AllProducts> {
   void _onCategorySelected(
     String category,
     Map<String, List<Map<String, dynamic>>> data,
-  ) async {
-    print("Category Selected : $category");
+  ) {
     if (data.containsKey(category)) {
-      if (this.mounted) {
-        setState(() {
-          _selectedCategory = category;
-          _groupedData = data[category];
-          print(_groupedData);
-          // _displayUI = true as Bool;
-          // print(_displayUI);
-          //     () {
-          //         }
-          //         as Widget;
-        });
-      }
+      setState(() {
+        _selectedCategory = category;
+        _groupedData = data[category];
+      });
     } else {
       print("Category not found in data");
     }
@@ -109,10 +98,17 @@ class _AllProductsState extends State<AllProducts> {
                     },
                   ),
                 ),
-
-                if (_groupedData != null && this.mounted)
-                  // _displayUI,
-                  Expanded(child: GroupedProductsList(items: _groupedData!)),
+                if (_groupedData != null && _groupedData!.isNotEmpty)
+                  Expanded(
+                    child: GroupedProductsList(
+                      key: ValueKey(_selectedCategory),
+                      items: _groupedData!,
+                    ),
+                  )
+                else
+                  const Expanded(
+                    child: Center(child: Text('No products available.')),
+                  ),
               ],
             );
           },

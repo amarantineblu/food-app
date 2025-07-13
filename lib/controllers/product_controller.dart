@@ -2,6 +2,7 @@
 
 import 'dart:convert';
 
+import 'package:app_1/pages/edit_product.dart';
 import 'package:flutter/material.dart';
 
 import '../models/product_model.dart';
@@ -16,12 +17,17 @@ class ProductController {
       'image': request['image'],
       'name': request['name'],
     };
+    // print(requestDetails);
+
     final product = Product(
+      // print('Hello world');
       category: requestDetails['category'],
       description: requestDetails['description'],
       image: requestDetails['image'],
       name: requestDetails['name'],
     );
+    // print('Hello world');
+
     product.routeLocation = 'products/addProduct.php';
     product.requestBody = requestDetails;
     product.save();
@@ -64,5 +70,14 @@ class ProductController {
       print('Request Failed: $e');
       throw Exception('failed to load data');
     }
+  }
+
+  void editProductPage({Map<String, dynamic>? details, context}) {
+    // print('Hello World');
+    // return EditProduct;
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => EditProduct(details: details)),
+    );
   }
 }

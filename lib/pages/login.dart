@@ -43,6 +43,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   style: TextStyle(
                     fontSize: fontSize30,
                     fontWeight: fontWeightBold700,
+                    color: Colors.white,
                   ),
                 ),
                 Form(
@@ -50,7 +51,10 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: Column(
                     children: [
                       TextFormField(
-                        decoration: InputDecoration(labelText: 'Email'),
+                        decoration: inputDecorations.copyWith(
+                          hintText: 'Please input your email',
+                          labelText: 'Email',
+                        ),
                         validator: (value) {
                           if (!value!.contains('@') ||
                               value == null ||
@@ -155,7 +159,7 @@ loginUser(String email, String password, BuildContext context) async {
   try {
     // 192.168.142.57
     final url = Uri.parse(
-      "http://192.168.188.76/dashboard/flutter_food_app/auth/login.php",
+      "http::/localhost/dashboard/flutter_food_app/auth/login.php",
     );
     final response = await http.post(
       url,

@@ -1,4 +1,4 @@
-// ignore_for_file: avoid_print, depend_on_referenced_packages, avoid_returning_null_for_void, empty_statements, no_leading_underscores_for_local_identifiers, unused_local_variable
+// ignore_for_file: avoid_print, depend_on_referenced_packages, avoid_returning_null_for_void, empty_statements, no_leading_underscores_for_local_identifiers, unused_local_variable, unused_import
 
 // import 'dart:io';
 import 'dart:convert';
@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:app_1/controllers/product_controller.dart';
+import 'package:app_1/services/food.dart';
 // import 'package:app_1/models/product_model.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -30,6 +31,8 @@ class _AddFoodPageState extends State<AddFoodPage> {
   final TextEditingController _foodName = TextEditingController();
   final TextEditingController _description = TextEditingController();
   final ProductController _productController = ProductController();
+  // final FoodDatabaseService _fireStore = FoodDatabaseService();
+
 
   @override
   Widget build(BuildContext context) {
@@ -170,10 +173,11 @@ class _AddFoodPageState extends State<AddFoodPage> {
       var request = {
         'category': selectedValue!,
         'description': _description.text,
-        'image': jsonEncode(base64Encode(_imageBytes!)),
+        // 'image': jsonEncode(base64Encode(_imageBytes!)),
         'name': _foodName.text,
       };
       await _productController.saveProduct(request);
+      // await _fireStore.createProductData(request);
     }
   }
 }

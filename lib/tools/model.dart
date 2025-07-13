@@ -10,17 +10,17 @@ class Model {
   Map<String, dynamic>? requestBody;
 
   Model(String s, {this.routeLocation, this.requestBody});
-  
+
   Future Function(dynamic routeLocation) routingLocation = (
     routeLocation,
   ) async {
     return routeLocation;
   };
 
-  Future<void> save() async {
+  Future<void> save() async { 
     try {
       final url = Uri.parse(
-        "http://192.168.188.76/dashboard/flutter_food_app/products/addProduct.php",
+        "http://localhost/dashboard/flutter_food_app/products/addProduct.php",
       );
       final response = await http.post(
         url,

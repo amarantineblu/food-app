@@ -4,6 +4,7 @@ import 'package:app_1/my_home_page.dart';
 import 'package:app_1/pages/add_food_page.dart';
 import 'package:app_1/pages/all_products.dart';
 import 'package:app_1/pages/dashboard.dart';
+import 'package:app_1/pages/edit_product.dart';
 import 'package:app_1/pages/forgot_password.dart';
 import 'package:app_1/util/consts.dart';
 import 'package:app_1/pages/login.dart';
@@ -52,6 +53,8 @@ class MyApp extends StatelessWidget {
         '/forgot-password': (context) => ForgotPassword(),
         '/add-food': (context) => AddFoodPage(),
         '/all-food': (context) => AllProducts(),
+        // '/edit-food': (context) => EditProduct(),
+
       },
     );
   }

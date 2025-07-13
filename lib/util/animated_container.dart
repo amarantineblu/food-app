@@ -3,10 +3,12 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:app_1/controllers/product_controller.dart';
 import 'package:flutter/material.dart';
 
 class HoverDetailBox extends StatefulWidget {
   final Map<String, dynamic> details;
+
   const HoverDetailBox({Key? key, required this.details}) : super(key: key);
 
   @override
@@ -14,6 +16,8 @@ class HoverDetailBox extends StatefulWidget {
 }
 
 class _HoverDetailBoxState extends State<HoverDetailBox> {
+  final ProductController _productController = ProductController();
+
   bool _isHovered = false;
   // late Map<String, dynamic> details;
   @override
@@ -67,87 +71,104 @@ class _HoverDetailBoxState extends State<HoverDetailBox> {
       onEnter: (_) => setState(() => _isHovered = true),
       onExit: (_) => setState(() => _isHovered = false),
 
-      child: SizedBox(
-        height: image == null ? 300 : null,
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            // print(constraints.minHeight);
-            // double fallbackHeight = MediaQuery.of(context).size.height;
-            // double availableHeight =
-            //     constraints.maxHeight.isFinite
-            //         ? constraints.maxHeight
-            //         : fallbackHeight;
-            // double halfHeight = availableHeight * .5;
-            double halfHeight = constraints.maxHeight * .5;
+      child: GestureDetector(
+        onTap: () {
+          // print(widget.details);
+          _productController.editProductPage(
+            details: widget.details,
+            context: context,
+          );
+        },
+        child: SizedBox(
+          height: image == null ? 300 : null,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              // print(constraints.minHeight);
+              // double fallbackHeight = MediaQuery.of(context).size.height;
+              // double availableHeight =
+              //     constraints.maxHeight.isFinite
+              //         ? constraints.maxHeight
+              //         : fallbackHeight;
+              // double halfHeight = availableHeight * .5;
+              double halfHeight = constraints.maxHeight * .5;
 
-            return Stack(
-              // fit: StackFit,
-              clipBehavior: Clip.none,
-              children: [
-                AnimatedContainer(
-                  duration: Duration(milliseconds: 300),
-                  curve: Curves.easeInOut,
-                  width: image == null ? 200 : null,
-                  // width: 200,
-                  height: image == null ? 300 : null,
+              return Stack(
+                // fit: StackFit,
+                clipBehavior: Clip.none,
+                children: [
+                  AnimatedContainer(
+                    duration: Duration(milliseconds: 300),
+                    curve: Curves.easeInOut,
+                    width: image == null ? 200 : null,
+                    // width: 200,
+                    height: image == null ? 300 : null,
 
-                  decoration: BoxDecoration(
-                    color: _isHovered ? Colors.blueAccent : Colors.blue,
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow:
-                        _isHovered
-                            ? [BoxShadow(color: Colors.black26, blurRadius: 10)]
-                            : null,
+                    decoration: BoxDecoration(
+                      color: _isHovered ? Colors.blueAccent : Colors.blue,
+                      borderRadius: BorderRadius.circular(16),
+                      boxShadow:
+                          _isHovered
+                              ? [
+                                BoxShadow(
+                                  color: Colors.black26,
+                                  blurRadius: 10,
+                                ),
+                              ]
+                              : null,
+                    ),
+                    child:
+                        image != null
+                            ? Image.memory(
+                              image as Uint8List,
+                              fit: BoxFit.fitHeight,
+                            )
+                            : Icon(Icons.image_not_supported_outlined),
                   ),
-                  child:
-                      image != null
-                          ? Image.memory(
-                            image as Uint8List,
-                            fit: BoxFit.fitHeight,
-                          )
-                          : Icon(Icons.image_not_supported_outlined),
-                ),
 
-                if (_isHovered)
-                  Positioned(
-                    // top: .5,
-                    height: image == null ? halfHeight : null,
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    child: Container(
-                      width: 150,
-                      padding: const EdgeInsets.all(10),
-                      color: Colors.blueAccent,
-                      child: AnimatedOpacity(
-                        duration: Duration(milliseconds: 300),
-                        opacity: _isHovered ? 1.0 : 0.0,
-                        child: Visibility(
-                          visible: _isHovered,
-                          child: Container(
-                            margin: EdgeInsets.only(top: 8),
-                            padding: EdgeInsets.all(12),
-                            width: 180,
+                  if (_isHovered)
+                    Positioned(
+                      // top: .5,
+                      height: image == null ? halfHeight : null,
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      child: Container(
+                        width: 150,
+                        padding: const EdgeInsets.all(10),
+                        color: Colors.blueAccent,
+                        child: AnimatedOpacity(
+                          duration: Duration(milliseconds: 300),
+                          opacity: _isHovered ? 1.0 : 0.0,
+                          child: Visibility(
+                            visible: _isHovered,
+                            child: Container(
+                              margin: EdgeInsets.only(top: 8),
+                              padding: EdgeInsets.all(12),
+                              width: 180,
 
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(12),
-                              boxShadow: [
-                                BoxShadow(color: Colors.black12, blurRadius: 8),
-                              ],
-                            ),
-                            child: Text(
-                              '${widget.details['description']}',
-                              style: TextStyle(color: Colors.black87),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(12),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black12,
+                                    blurRadius: 8,
+                                  ),
+                                ],
+                              ),
+                              child: Text(
+                                '${widget.details['description']}',
+                                style: TextStyle(color: Colors.black87),
+                              ),
                             ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-              ],
-            );
-          },
+                ],
+              );
+            },
+          ),
         ),
       ),
     );
