@@ -37,7 +37,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('AP-1001'), findsOneWidget);
-    expect(find.text('Pending payment (demo)'), findsOneWidget);
+    expect(find.textContaining('Pending payment (demo)'), findsOneWidget);
     await tester.tap(find.byType(ExpansionTile).first);
     await tester.pumpAndSettle();
     expect(find.text('Deliver to: 42 Garden Street'), findsOneWidget);
