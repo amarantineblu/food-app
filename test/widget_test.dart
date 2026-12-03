@@ -12,6 +12,9 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(const MyApp());
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
+    await tester.pumpAndSettle();
+    expect(find.text('Roasted tomato pasta'), findsOneWidget);
     await tester.ensureVisible(find.text('Roasted tomato pasta'));
     await tester.pumpAndSettle();
     final addButton = find.widgetWithText(ElevatedButton, 'Add').first;
