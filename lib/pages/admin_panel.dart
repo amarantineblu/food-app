@@ -67,7 +67,9 @@ class _AdminProductsTab extends StatelessWidget {
         constraints: const BoxConstraints(maxWidth: 1100),
         child:
             products.isEmpty
-                ? const Center(child: Text('No products yet. Add one to begin.'))
+                ? const Center(
+                  child: Text('No products yet. Add one to begin.'),
+                )
                 : LayoutBuilder(
                   builder: (context, constraints) {
                     final columns =
@@ -280,9 +282,10 @@ class _AdminUsersTab extends StatelessWidget {
                                     ? null
                                     : (role) {
                                       if (role != null) {
-                                        context
-                                            .read<DemoStore>()
-                                            .setUserRole(user, role);
+                                        context.read<DemoStore>().setUserRole(
+                                          user,
+                                          role,
+                                        );
                                       }
                                     },
                           ),
@@ -302,7 +305,9 @@ class _AdminUsersTab extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [identity, controls],
                           )
-                          : Row(children: [Expanded(child: identity), controls]);
+                          : Row(
+                            children: [Expanded(child: identity), controls],
+                          );
                     },
                   ),
                 ),

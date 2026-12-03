@@ -33,12 +33,16 @@ class _CheckoutPageState extends State<CheckoutPage> {
     if (!mounted) return;
     setState(() => _isSubmitting = false);
     if (order == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Your cart is empty.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Your cart is empty.')));
       return;
     }
-    Navigator.pushNamedAndRemoveUntil(context, '/orders', (route) => route.isFirst);
+    Navigator.pushNamedAndRemoveUntil(
+      context,
+      '/orders',
+      (route) => route.isFirst,
+    );
   }
 
   @override

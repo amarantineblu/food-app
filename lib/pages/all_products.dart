@@ -25,7 +25,10 @@ class _AllProductsState extends State<AllProducts> {
   @override
   Widget build(BuildContext context) {
     final store = context.watch<DemoStore>();
-    final categories = ['All', ...store.products.map((item) => item.category).toSet()];
+    final categories = [
+      'All',
+      ...store.products.map((item) => item.category).toSet(),
+    ];
     final filtered =
         store.products.where((product) {
           final matchesCategory =
@@ -139,9 +142,9 @@ class _AllProductsState extends State<AllProducts> {
                                     return StoreProductCard(
                                       product: product,
                                       onAdd: () {
-                                        context
-                                            .read<DemoStore>()
-                                            .addToCart(product);
+                                        context.read<DemoStore>().addToCart(
+                                          product,
+                                        );
                                         ScaffoldMessenger.of(context)
                                           ..hideCurrentSnackBar()
                                           ..showSnackBar(

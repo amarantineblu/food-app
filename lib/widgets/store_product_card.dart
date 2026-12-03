@@ -174,7 +174,11 @@ class _ImagePlaceholder extends StatelessWidget {
     return const ColoredBox(
       color: Color(0xFFF5EDE6),
       child: Center(
-        child: Icon(Icons.restaurant_rounded, color: Color(0xFFB7A89D), size: 32),
+        child: Icon(
+          Icons.restaurant_rounded,
+          color: Color(0xFFB7A89D),
+          size: 32,
+        ),
       ),
     );
   }

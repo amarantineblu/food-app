@@ -63,9 +63,7 @@ class OrdersPage extends StatelessWidget {
                                         '${line.quantity} × ${line.name}',
                                       ),
                                     ),
-                                    Text(
-                                      '\$${line.total.toStringAsFixed(2)}',
-                                    ),
+                                    Text('\$${line.total.toStringAsFixed(2)}'),
                                   ],
                                 ),
                               ),

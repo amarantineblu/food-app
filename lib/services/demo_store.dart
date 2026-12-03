@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:flutter/foundation.dart';
 
 class DemoProduct {
@@ -145,8 +143,16 @@ class DemoStore extends ChangeNotifier {
   final List<DemoOrder> _orders = [];
   final List<DemoUser> _users = [
     DemoUser(name: 'Appetit Admin', email: 'admin@appetit.demo', role: 'Admin'),
-    DemoUser(name: 'Jamie Rivera', email: 'jamie@example.demo', role: 'Customer'),
-    DemoUser(name: 'Taylor Morgan', email: 'taylor@example.demo', role: 'Customer'),
+    DemoUser(
+      name: 'Jamie Rivera',
+      email: 'jamie@example.demo',
+      role: 'Customer',
+    ),
+    DemoUser(
+      name: 'Taylor Morgan',
+      email: 'taylor@example.demo',
+      role: 'Customer',
+    ),
     DemoUser(name: 'Alex Kim', email: 'alex@example.demo', role: 'Customer'),
   ];
   int _nextProductId = 1;
@@ -156,7 +162,8 @@ class DemoStore extends ChangeNotifier {
   List<DemoOrder> get orders => List.unmodifiable(_orders);
   List<DemoUser> get users => List.unmodifiable(_users);
   Map<String, int> get cart => Map.unmodifiable(_cart);
-  int get cartItemCount => _cart.values.fold(0, (sum, quantity) => sum + quantity);
+  int get cartItemCount =>
+      _cart.values.fold(0, (sum, quantity) => sum + quantity);
 
   double get cartTotal => _cart.entries.fold(0, (sum, entry) {
     final product = _productById(entry.key);

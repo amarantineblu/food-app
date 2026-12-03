@@ -38,9 +38,9 @@ class CartPage extends StatelessWidget {
                                     line.product,
                                   ),
                               onDecrement:
-                                  () => context
-                                      .read<DemoStore>()
-                                      .decrementCart(line.product.id),
+                                  () => context.read<DemoStore>().decrementCart(
+                                    line.product.id,
+                                  ),
                               onRemove:
                                   () => context
                                       .read<DemoStore>()
@@ -65,10 +65,7 @@ class CartPage extends StatelessWidget {
                           );
                         }
                         return Column(
-                          children: [
-                            Expanded(child: items),
-                            summary,
-                          ],
+                          children: [Expanded(child: items), summary],
                         );
                       },
                     ),
@@ -98,14 +95,14 @@ class _CartItemTile extends StatelessWidget {
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(10),
         child: Row(
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(14),
               child: SizedBox(
-                width: 92,
-                height: 92,
+                width: 76,
+                height: 80,
                 child:
                     product.imageBytes != null
                         ? Image.memory(product.imageBytes!, fit: BoxFit.cover)
@@ -120,7 +117,7 @@ class _CartItemTile extends StatelessWidget {
                         ),
               ),
             ),
-            const SizedBox(width: 14),
+            const SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -221,7 +218,10 @@ class _CartSummary extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('Order summary', style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              'Order summary',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             const SizedBox(height: 14),
             _SummaryRow(label: 'Subtotal', amount: subtotal),
             const SizedBox(height: 8),
@@ -290,7 +290,10 @@ class _EmptyCart extends StatelessWidget {
               color: Color(0xFFE87345),
             ),
             const SizedBox(height: 12),
-            Text('Your cart is waiting', style: Theme.of(context).textTheme.titleLarge),
+            Text(
+              'Your cart is waiting',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
             const SizedBox(height: 6),
             const Text('Add something delicious from the menu.'),
             const SizedBox(height: 16),

@@ -24,15 +24,16 @@ class _MyDashBoardState extends State<MyDashBoard> {
   @override
   Widget build(BuildContext context) {
     final store = context.watch<DemoStore>();
-    final categories = ['All', ...store.products.map((item) => item.category).toSet()];
+    final categories = [
+      'All',
+      ...store.products.map((item) => item.category).toSet(),
+    ];
     final products =
         _selectedCategory == 'All'
             ? store.products
             : store.products
                 .where((product) => product.category == _selectedCategory)
                 .toList();
-    final width = MediaQuery.sizeOf(context).width;
-
     return Scaffold(
       backgroundColor: _background,
       body: SafeArea(
@@ -72,12 +73,10 @@ class _MyDashBoardState extends State<MyDashBoard> {
                               scrollDirection: Axis.horizontal,
                               itemCount: categories.length,
                               separatorBuilder:
-                                  (context, index) =>
-                                      const SizedBox(width: 8),
+                                  (context, index) => const SizedBox(width: 8),
                               itemBuilder: (context, index) {
                                 final category = categories[index];
-                                final selected =
-                                    _selectedCategory == category;
+                                final selected = _selectedCategory == category;
                                 return ChoiceChip(
                                   label: Text(category),
                                   selected: selected,
@@ -119,9 +118,9 @@ class _MyDashBoardState extends State<MyDashBoard> {
                                   return StoreProductCard(
                                     product: product,
                                     onAdd: () {
-                                      context
-                                          .read<DemoStore>()
-                                          .addToCart(product);
+                                      context.read<DemoStore>().addToCart(
+                                        product,
+                                      );
                                       ScaffoldMessenger.of(context)
                                         ..hideCurrentSnackBar()
                                         ..showSnackBar(
@@ -175,10 +174,13 @@ class _MyDashBoardState extends State<MyDashBoard> {
           switch (index) {
             case 1:
               _open('/all-food');
+              return;
             case 2:
               _open('/orders');
+              return;
             case 3:
               _open('/admin');
+              return;
           }
         },
         destinations: const [
@@ -277,7 +279,9 @@ class _MyDashBoardState extends State<MyDashBoard> {
           ),
           const SizedBox(height: 15),
           Text(
-            wide ? 'A little joy,\nserved fresh.' : 'A little joy, served fresh.',
+            wide
+                ? 'A little joy,\nserved fresh.'
+                : 'A little joy, served fresh.',
             style: TextStyle(
               color: _ink,
               fontSize: wide ? 38 : 29,
@@ -347,12 +351,7 @@ class _MyDashBoardState extends State<MyDashBoard> {
       ),
       child:
           wide
-              ? Row(
-                children: [
-                  Expanded(child: text),
-                  Expanded(child: image),
-                ],
-              )
+              ? Row(children: [Expanded(child: text), Expanded(child: image)])
               : Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [text, image],
