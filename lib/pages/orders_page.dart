@@ -38,7 +38,9 @@ class OrdersPage extends StatelessWidget {
                             style: const TextStyle(fontWeight: FontWeight.w700),
                           ),
                           subtitle: Text(
-                            '${order.lines.length} items · ${_formatDate(order.createdAt)}',
+                            '${order.lines.length} items · ${_formatDate(order.createdAt)}\n${order.status}',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                           ),
                           trailing: Text(
                             '\$${order.total.toStringAsFixed(2)}',

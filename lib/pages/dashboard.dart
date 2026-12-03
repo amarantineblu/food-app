@@ -176,9 +176,12 @@ class _MyDashBoardState extends State<MyDashBoard> {
               _open('/all-food');
               return;
             case 2:
-              _open('/orders');
+              _open('/cart');
               return;
             case 3:
+              _open('/orders');
+              return;
+            case 4:
               _open('/admin');
               return;
           }
@@ -194,12 +197,16 @@ class _MyDashBoardState extends State<MyDashBoard> {
             label: 'Menu',
           ),
           NavigationDestination(
+            icon: Icon(Icons.shopping_bag_outlined),
+            label: 'Cart',
+          ),
+          NavigationDestination(
             icon: Icon(Icons.receipt_long_outlined),
             label: 'Orders',
           ),
           NavigationDestination(
             icon: Icon(Icons.admin_panel_settings_outlined),
-            label: 'Admin demo',
+            label: 'Admin',
           ),
         ],
       ),

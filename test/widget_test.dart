@@ -22,9 +22,7 @@ void main() {
     await tester.tap(addButton);
     await tester.pumpAndSettle();
 
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, 1000));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Open cart'));
+    await tester.tap(find.text('Cart'));
     await tester.pumpAndSettle();
     expect(find.text('Roasted tomato pasta'), findsOneWidget);
 
@@ -39,9 +37,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('AP-1001'), findsOneWidget);
-    await tester.tap(find.text('AP-1001'));
-    await tester.pumpAndSettle();
     expect(find.text('Pending payment (demo)'), findsOneWidget);
+    await tester.tap(find.byType(ExpansionTile).first);
+    await tester.pumpAndSettle();
     expect(find.text('Deliver to: 42 Garden Street'), findsOneWidget);
   });
 
