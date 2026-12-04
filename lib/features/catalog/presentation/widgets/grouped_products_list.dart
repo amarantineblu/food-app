@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 
-// import '../models/product_model.dart';
 import 'package:app_1/features/catalog/presentation/widgets/animated_product_card.dart';
 
 class GroupedProductsList extends StatefulWidget {

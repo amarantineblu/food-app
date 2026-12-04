@@ -17,7 +17,7 @@ class Model {
     return routeLocation;
   };
 
-  Future<void> save() async { 
+  Future<void> save() async {
     try {
       final url = Uri.parse(
         "http://localhost/dashboard/flutter_food_app/products/addProduct.php",

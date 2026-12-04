@@ -46,9 +46,8 @@ class Users {
       response.statusCode == 200
           ? print('Response: ${response.body}')
           : print('Error: ${response.statusCode}');
-      } catch (e) {
+    } catch (e) {
       print('Request Failed: $e');
-      
     }
   }
 }

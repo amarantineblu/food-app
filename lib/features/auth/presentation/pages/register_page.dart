@@ -56,7 +56,6 @@ class _RegisterPageState extends State<RegisterPage> {
                             return null;
                           }
                         },
-                        
                       ),
 
                       TextFormField(
