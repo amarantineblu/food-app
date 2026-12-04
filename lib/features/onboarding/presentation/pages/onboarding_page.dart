@@ -5,7 +5,7 @@
 import 'package:app_1/features/auth/presentation/pages/login_page.dart';
 import 'package:app_1/features/onboarding/presentation/widgets/carousel_item.dart';
 import 'package:carousel_slider/carousel_slider.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:app_1/core/constants/app_constants.dart';
 import 'package:app_1/features/auth/presentation/pages/register_page.dart';
 import 'package:app_1/features/onboarding/presentation/pages/create_account_page.dart';

@@ -3,7 +3,7 @@
 import 'dart:convert';
 
 import 'package:app_1/features/catalog/presentation/pages/edit_product_page.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'legacy_product_model.dart';
 

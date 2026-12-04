@@ -1,6 +1,6 @@
 // ignore_for_file: avoid_unnecessary_containers, sized_box_for_whitespace
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class MyDashboardSmallCard extends StatelessWidget {
   final Icon icon;

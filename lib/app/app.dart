@@ -9,7 +9,7 @@ import 'package:app_1/features/store/presentation/pages/cart_page.dart';
 import 'package:app_1/features/store/presentation/pages/checkout_page.dart';
 import 'package:app_1/features/store/presentation/pages/dashboard.dart';
 import 'package:app_1/features/store/presentation/pages/orders_page.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 class App extends StatelessWidget {

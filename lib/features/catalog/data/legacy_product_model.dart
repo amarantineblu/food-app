@@ -1,7 +1,7 @@
 // ignore_for_file: unused_import, no_leading_underscores_for_local_identifiers, unnecessary_overrides, empty_constructor_bodies, avoid_print
 
 import 'package:app_1/features/catalog/data/legacy_api_model.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class Product extends Model {
   String name;

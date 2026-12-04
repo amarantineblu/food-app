@@ -4,7 +4,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:app_1/features/catalog/data/legacy_product_controller.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class HoverDetailBox extends StatefulWidget {
   final Map<String, dynamic> details;
