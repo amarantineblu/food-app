@@ -7,7 +7,6 @@
 
 # The following line activates a set of recommended lints for Flutter apps,
 # packages, and plugins designed to encourage good coding practices.
-<<<<<<< HEAD
 analyzer:
   exclude:
     - build/**
@@ -17,8 +16,6 @@ analyzer:
     - windows/**
     - macos/**
     - linux/**
-=======
->>>>>>> 7ae72ecef77244cdfd5f45b8355cde53422c67f1
 include: package:flutter_lints/flutter.yaml
 
 linter:

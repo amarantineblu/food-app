@@ -3,17 +3,10 @@
 #
 
 list(APPEND FLUTTER_PLUGIN_LIST
-<<<<<<< HEAD
   file_selector_windows
   firebase_core
   cloud_firestore
   firebase_auth
-=======
-  cloud_firestore
-  file_selector_windows
-  firebase_auth
-  firebase_core
->>>>>>> 7ae72ecef77244cdfd5f45b8355cde53422c67f1
 )
 
 list(APPEND FLUTTER_FFI_PLUGIN_LIST
