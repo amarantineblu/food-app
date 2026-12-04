@@ -1,4 +1,4 @@
-import 'package:app_1/main.dart';
+import 'package:app_1/app/app.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -11,7 +11,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(const App());
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
     await tester.pumpAndSettle();
     expect(find.text('Roasted tomato pasta'), findsOneWidget);
@@ -49,7 +49,7 @@ void main() {
     for (final size in [const Size(360, 800), const Size(1440, 900)]) {
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
-      await tester.pumpWidget(const MyApp());
+      await tester.pumpWidget(const App());
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
@@ -58,5 +58,39 @@ void main() {
 
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
+  });
+
+  testWidgets('demo admin can add products and manage sample users', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const App());
+    await tester.tap(find.text('Admin'));
+    await tester.pumpAndSettle();
+    expect(find.text('DEMO MODE · NOT SECURE OR PERSISTENT'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Add product'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).at(0), 'Demo aioli');
+    await tester.enterText(
+      find.byType(TextFormField).at(1),
+      'A bright lemon herb dip.',
+    );
+    await tester.enterText(find.byType(TextFormField).at(2), '5.25');
+    await tester.tap(find.text('Add product'));
+    await tester.pumpAndSettle();
+    expect(find.text('Demo aioli'), findsOneWidget);
+
+    await tester.tap(find.text('Users'));
+    await tester.pumpAndSettle();
+    expect(find.text('jamie@example.demo'), findsOneWidget);
+    expect(tester.widget<Switch>(find.byType(Switch).at(1)).value, isTrue);
+    await tester.tap(find.byType(Switch).at(1));
+    await tester.pumpAndSettle();
+    expect(tester.widget<Switch>(find.byType(Switch).at(1)).value, isFalse);
   });
 }
