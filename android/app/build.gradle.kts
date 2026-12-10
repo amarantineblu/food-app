@@ -15,10 +15,13 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
 
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_11.toString()
+kotlin {
+    compilerOptions {
+        jvmTarget.set(
+            org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11
+        )
     }
-
+}
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.foodapp.food"
@@ -42,15 +45,6 @@ android {
 flutter {
     source = "../.."
 }
-//plugins {
- // id("com.android.application")
-
-  // Add the Google services Gradle plugin
-  //id("com.google.gms.google-services")
-
-  ...
- // }
-
 dependencies {
   // Import the Firebase BoM
   implementation(platform("com.google.firebase:firebase-bom:33.15.0"))
