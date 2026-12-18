@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import 'package:app_1/features/store/presentation/widgets/bottom_navigation_bar.dart';
 import 'package:app_1/features/store/application/store_controller.dart';
 import 'package:app_1/features/store/presentation/widgets/store_product_card.dart';
 
@@ -168,47 +169,9 @@ class _MyDashBoardState extends State<MyDashBoard> {
           ),
         ),
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: 0,
-        onDestinationSelected: (index) {
-          switch (index) {
-            case 1:
-              _open('/all-food');
-              return;
-            case 2:
-              _open('/cart');
-              return;
-            case 3:
-              _open('/orders');
-              return;
-            case 4:
-              _open('/admin');
-              return;
-          }
-        },
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home_rounded),
-            label: 'Home',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.restaurant_menu_rounded),
-            label: 'Menu',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.shopping_bag_outlined),
-            label: 'Cart',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.receipt_long_outlined),
-            label: 'Orders',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.admin_panel_settings_outlined),
-            label: 'Admin',
-          ),
-        ],
+      bottomNavigationBar: BottomNavigationBarWidget(
+        currentIndex: 0,
+        onTap: _open,
       ),
     );
   }

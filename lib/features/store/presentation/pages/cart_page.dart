@@ -1,5 +1,9 @@
+// ignore_for_file: avoid_print
+
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+
+import 'package:app_1/features/store/presentation/widgets/bottom_navigation_bar.dart';
 
 import 'package:app_1/features/store/application/store_controller.dart';
 import 'package:app_1/features/store/domain/models/demo_models.dart';
@@ -7,8 +11,13 @@ import 'package:app_1/features/store/domain/models/demo_models.dart';
 class CartPage extends StatelessWidget {
   const CartPage({super.key});
 
-  @override
+
+void _open(BuildContext context, String route) {
+  Navigator.pushNamed(context, route);
+}
+   @override
   Widget build(BuildContext context) {
+    print('CartPage build called');
     final store = context.watch<DemoStore>();
     final lines = store.cartLines;
 
@@ -73,6 +82,10 @@ class CartPage extends StatelessWidget {
                   ),
                 ),
               ),
+      bottomNavigationBar: BottomNavigationBarWidget(
+        currentIndex: 3,
+        onTap: (route) => _open(context, route),
+      ),
     );
   }
 }

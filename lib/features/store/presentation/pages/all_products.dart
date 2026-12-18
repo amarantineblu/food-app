@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import 'package:app_1/features/store/presentation/widgets/bottom_navigation_bar.dart';
 import 'package:app_1/features/store/application/store_controller.dart';
 import 'package:app_1/features/store/presentation/widgets/store_product_card.dart';
 
@@ -15,6 +16,9 @@ class _AllProductsState extends State<AllProducts> {
   final _searchController = TextEditingController();
   String _query = '';
   String _category = 'All';
+
+    void _open(String route) => Navigator.pushNamed(context, route);
+
 
   @override
   void dispose() {
@@ -169,6 +173,10 @@ class _AllProductsState extends State<AllProducts> {
             ),
           ),
         ),
+      ),
+      bottomNavigationBar: BottomNavigationBarWidget(
+        currentIndex: 1,
+        onTap: _open,
       ),
     );
   }
