@@ -13,27 +13,32 @@ class BottomNavigationBarWidget extends StatelessWidget {
     final isAdmin = context.watch<DemoStore>().isAdmin;
     final items = <BottomNavigationBarItem>[
       const BottomNavigationBarItem(
-        icon: Icon(Icons.home_outlined),
+        icon: Icon(Icons.storefront_rounded, key: Key('homepage-nav-icon')),
         label: 'Homepage',
+        tooltip: 'Homepage',
       ),
       const BottomNavigationBarItem(
-        icon: Icon(Icons.fastfood),
+        icon: Icon(Icons.fastfood, key: Key('all-food-nav-icon')),
         label: 'All Food',
+        tooltip: 'All Food',
       ),
       const BottomNavigationBarItem(
-        icon: Icon(Icons.shopping_cart),
+        icon: Icon(Icons.shopping_cart, key: Key('cart-nav-icon')),
         label: 'Cart',
+        tooltip: 'Cart',
       ),
       const BottomNavigationBarItem(
-        icon: Icon(Icons.receipt_long),
+        icon: Icon(Icons.receipt_long, key: Key('orders-nav-icon')),
         label: 'Orders',
+        tooltip: 'Orders',
       ),
     ];
     if (isAdmin) {
       items.add(
         const BottomNavigationBarItem(
-          icon: Icon(Icons.admin_panel_settings),
+          icon: Icon(Icons.admin_panel_settings, key: Key('admin-nav-icon')),
           label: 'Admin',
+          tooltip: 'Admin',
         ),
       );
     }
@@ -41,11 +46,11 @@ class BottomNavigationBarWidget extends StatelessWidget {
     return BottomNavigationBar(
       currentIndex: currentIndex,
       type: BottomNavigationBarType.fixed,
+      showSelectedLabels: false,
+      showUnselectedLabels: false,
       backgroundColor: Colors.white,
       selectedItemColor: const Color(0xFFA8431E),
       unselectedItemColor: const Color(0xFF62544D),
-      selectedLabelStyle: const TextStyle(fontWeight: FontWeight.w700),
-      unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w500),
       onTap: (currentIndex) {
         switch (currentIndex) {
           case 0:

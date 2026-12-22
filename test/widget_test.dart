@@ -13,8 +13,13 @@ void main() {
   ) async {
     await tester.pumpWidget(_testApp());
 
-    expect(find.text('Homepage'), findsOneWidget);
+    expect(find.byKey(const Key('homepage-nav-icon')), findsOneWidget);
     expect(find.text('Dashboard'), findsNothing);
+    final navigation = tester.widget<BottomNavigationBar>(
+      find.byType(BottomNavigationBar),
+    );
+    expect(navigation.showSelectedLabels, isFalse);
+    expect(navigation.showUnselectedLabels, isFalse);
     await tester.tap(find.byTooltip('Account'));
     await tester.pumpAndSettle();
 
@@ -83,7 +88,7 @@ void main() {
     await tester.tap(addButton);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Cart'));
+    await tester.tap(find.byKey(const Key('cart-nav-icon')));
     await tester.pumpAndSettle();
     expect(find.text('Roasted tomato pasta'), findsOneWidget);
 
@@ -127,7 +132,7 @@ void main() {
       listen: false,
     ).setCurrentUserEmail('admin@appetit.demo');
     await tester.pump();
-    await tester.tap(find.text('Admin'));
+    await tester.tap(find.byKey(const Key('admin-nav-icon')));
     await tester.pumpAndSettle();
     expect(find.text('DEMO MODE · NOT SECURE OR PERSISTENT'), findsOneWidget);
 
