@@ -2,10 +2,12 @@
 // ignore_for_file: depend_on_referenced_packages
 
 import 'package:app_1/core/constants/app_constants.dart';
-import 'package:app_1/features/store/presentation/pages/dashboard.dart';
+import 'package:app_1/features/store/application/store_controller.dart';
+import 'package:app_1/features/store/presentation/pages/homepage.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:app_1/features/auth/presentation/pages/register_page.dart';
+import 'package:provider/provider.dart';
 
 import 'dart:async';
 import 'package:http/http.dart' as http;
@@ -168,12 +170,13 @@ loginUser(String email, String password, BuildContext context) async {
     );
 
     // print(response.statusCode);
-    response.statusCode == 200
-        ? Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (context) => MyDashBoard()),
-        )
-        : null;
+    if (response.statusCode == 200) {
+      context.read<DemoStore>().setCurrentUserEmail(email);
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => const HomePage()),
+      );
+    }
   } catch (e) {
     print('Request Failed: $e');
   }

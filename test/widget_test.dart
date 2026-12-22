@@ -1,8 +1,24 @@
 import 'package:app_1/app/app.dart';
+import 'package:app_1/features/store/application/store_controller.dart';
+import 'package:app_1/features/store/presentation/widgets/bottom_navigation_bar.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
 
 void main() {
+  testWidgets('customer can open the dashboard from bottom navigation', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const App());
+
+    expect(find.text('Dashboard'), findsOneWidget);
+    await tester.tap(find.text('Dashboard'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Your dashboard'), findsOneWidget);
+    expect(find.text('Dishes to explore'), findsOneWidget);
+  });
+
   testWidgets('customer can place a demo order from the cart', (
     WidgetTester tester,
   ) async {
@@ -69,6 +85,11 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(const App());
+    Provider.of<DemoStore>(
+      tester.element(find.byType(BottomNavigationBarWidget)),
+      listen: false,
+    ).setCurrentUserEmail('admin@appetit.demo');
+    await tester.pump();
     await tester.tap(find.text('Admin'));
     await tester.pumpAndSettle();
     expect(find.text('DEMO MODE · NOT SECURE OR PERSISTENT'), findsOneWidget);

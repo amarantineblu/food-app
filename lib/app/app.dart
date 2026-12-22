@@ -8,6 +8,7 @@ import 'package:app_1/features/store/presentation/pages/all_products.dart';
 import 'package:app_1/features/store/presentation/pages/cart_page.dart';
 import 'package:app_1/features/store/presentation/pages/checkout_page.dart';
 import 'package:app_1/features/store/presentation/pages/dashboard.dart';
+import 'package:app_1/features/store/presentation/pages/homepage.dart';
 import 'package:app_1/features/store/presentation/pages/orders_page.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -23,10 +24,11 @@ class App extends StatelessWidget {
         title: 'Appetit',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
-        home: const MyDashBoard(),
+        home: const HomePage(),
         routes: {
           '/login-page': (context) => const LoginScreen(),
-          '/dashboard': (context) => const MyDashBoard(),
+          '/homepage': (context) => const HomePage(),
+          '/dashboard': (context) => const DashboardPage(),
           '/forgot-password': (context) => const ForgotPassword(),
           '/add-food': (context) => const AddFoodPage(),
           '/all-food': (context) => const AllProducts(),

@@ -175,8 +175,7 @@ class _AllProductsState extends State<AllProducts> {
         ),
       ),
       bottomNavigationBar: BottomNavigationBarWidget(
-        currentIndex: 1,
-        onTap: _open,
+        currentIndex: 1
       ),
     );
   }

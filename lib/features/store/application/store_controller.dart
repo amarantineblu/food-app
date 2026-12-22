@@ -72,13 +72,23 @@ class DemoStore extends ChangeNotifier {
   ];
   int _nextProductId = 1;
   int _nextOrderNumber = 1001;
+  String? _currentUserEmail;
 
   List<DemoProduct> get products => List.unmodifiable(_products);
   List<DemoOrder> get orders => List.unmodifiable(_orders);
   List<DemoUser> get users => List.unmodifiable(_users);
+  bool get isAdmin => _users.any(
+    (user) =>
+        user.email == _currentUserEmail && user.role.toLowerCase() == 'admin',
+  );
   Map<String, int> get cart => Map.unmodifiable(_cart);
   int get cartItemCount =>
       _cart.values.fold(0, (sum, quantity) => sum + quantity);
+
+  void setCurrentUserEmail(String email) {
+    _currentUserEmail = email.trim().toLowerCase();
+    notifyListeners();
+  }
 
   double get cartTotal => _cart.entries.fold(0, (sum, entry) {
     final product = _productById(entry.key);

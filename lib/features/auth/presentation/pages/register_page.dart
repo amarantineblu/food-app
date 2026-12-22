@@ -1,9 +1,11 @@
 // ignore_for_file: unused_import, unnecessary_null_comparison, avoid_print, avoid_unnecessary_containers, unused_local_variable, prefer_final_fields, unnecessary_new
 
 import 'package:app_1/features/auth/presentation/pages/login_page.dart';
-import 'package:app_1/features/store/presentation/pages/dashboard.dart';
+import 'package:app_1/features/store/application/store_controller.dart';
+import 'package:app_1/features/store/presentation/pages/homepage.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 import 'package:app_1/core/constants/app_constants.dart';
 import 'package:app_1/features/auth/data/users_model.dart';
 
@@ -112,10 +114,13 @@ class _RegisterPageState extends State<RegisterPage> {
                               password: _password.text,
                             );
                             users.saveUser();
+                            context.read<DemoStore>().setCurrentUserEmail(
+                              _email.text,
+                            );
                             Navigator.pushReplacement(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => MyDashBoard(),
+                                builder: (context) => const HomePage(),
                               ),
                             );
                             // jsonUser = users.toJson();

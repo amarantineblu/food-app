@@ -1,6 +1,8 @@
 import 'dart:typed_data';
 
 class DemoProduct {
+
+  //Constructor
   const DemoProduct({
     required this.id,
     required this.name,
@@ -11,6 +13,7 @@ class DemoProduct {
     this.imageBytes,
   });
 
+// Properties
   final String id;
   final String name;
   final String description;

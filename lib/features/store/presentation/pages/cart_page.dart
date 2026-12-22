@@ -12,9 +12,9 @@ class CartPage extends StatelessWidget {
   const CartPage({super.key});
 
 
-void _open(BuildContext context, String route) {
-  Navigator.pushNamed(context, route);
-}
+// void _open(BuildContext context, String route) {
+//   Navigator.pushNamed(context, route);
+// }
    @override
   Widget build(BuildContext context) {
     print('CartPage build called');
@@ -83,8 +83,8 @@ void _open(BuildContext context, String route) {
                 ),
               ),
       bottomNavigationBar: BottomNavigationBarWidget(
-        currentIndex: 3,
-        onTap: (route) => _open(context, route),
+        currentIndex: 2
+        // onTap: (route) => _open(context, route),
       ),
     );
   }

@@ -1,24 +1,27 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
+import 'package:app_1/features/store/application/store_controller.dart';
 
 class BottomNavigationBarWidget extends StatelessWidget {
-
   final int currentIndex;
-  final ValueChanged<String> onTap;
+  // int _onTap = 0;
 
   const BottomNavigationBarWidget({
     super.key,
     required this.currentIndex,
-    required this.onTap,
+    // required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
+    final isAdmin = context.watch<DemoStore>().isAdmin;
     return BottomNavigationBar(
       currentIndex: currentIndex,
-      onTap: (index) {
-        switch (index) {
+      onTap: (currentIndex) {
+        switch (currentIndex) {
           case 0:
-            Navigator.pushNamed(context, '/dashboard');
+            Navigator.pushNamed(context, '/homepage');
             break;
           case 1:
             Navigator.pushNamed(context, '/all-food');
@@ -30,30 +33,32 @@ class BottomNavigationBarWidget extends StatelessWidget {
             Navigator.pushNamed(context, '/orders');
             break;
           case 4:
-            Navigator.pushNamed(context, '/admin');
+            Navigator.pushNamed(context, isAdmin ? '/admin' : '/dashboard');
             break;
         }
       },
-      items: const [
+      items: [
         BottomNavigationBarItem(
-          icon: Icon(Icons.dashboard),
-          label: 'Dashboard',
+          icon: const Icon(Icons.home_outlined),
+          label: 'Home',
         ),
-        BottomNavigationBarItem(
+        const BottomNavigationBarItem(
           icon: Icon(Icons.fastfood),
           label: 'All Food',
         ),
-        BottomNavigationBarItem(
+        const BottomNavigationBarItem(
           icon: Icon(Icons.shopping_cart),
           label: 'Cart',
         ),
-        BottomNavigationBarItem(
+        const BottomNavigationBarItem(
           icon: Icon(Icons.receipt_long),
           label: 'Orders',
         ),
         BottomNavigationBarItem(
-          icon: Icon(Icons.admin_panel_settings),
-          label: 'Admin',
+          icon: Icon(
+            isAdmin ? Icons.admin_panel_settings : Icons.dashboard_outlined,
+          ),
+          label: isAdmin ? 'Admin' : 'Dashboard',
         ),
       ],
     );
