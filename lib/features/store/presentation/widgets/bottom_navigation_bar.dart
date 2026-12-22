@@ -18,6 +18,12 @@ class BottomNavigationBarWidget extends StatelessWidget {
     final isAdmin = context.watch<DemoStore>().isAdmin;
     return BottomNavigationBar(
       currentIndex: currentIndex,
+      type: BottomNavigationBarType.fixed,
+      backgroundColor: Colors.white,
+      selectedItemColor: const Color(0xFFA8431E),
+      unselectedItemColor: const Color(0xFF62544D),
+      selectedLabelStyle: const TextStyle(fontWeight: FontWeight.w700),
+      unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w500),
       onTap: (currentIndex) {
         switch (currentIndex) {
           case 0:
