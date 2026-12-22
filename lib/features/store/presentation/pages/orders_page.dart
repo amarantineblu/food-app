@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:app_1/features/store/application/store_controller.dart';
+import 'package:app_1/features/store/presentation/widgets/bottom_navigation_bar.dart';
 
 class OrdersPage extends StatelessWidget {
   const OrdersPage({super.key});
@@ -100,6 +101,9 @@ class OrdersPage extends StatelessWidget {
                 icon: const Icon(Icons.restaurant_menu_rounded),
                 label: const Text('Order again'),
               ),
+      bottomNavigationBar: const BottomNavigationBarWidget(
+        currentIndex: 3,
+      ),
     );
   }
 

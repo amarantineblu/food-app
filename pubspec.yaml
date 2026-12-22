@@ -54,6 +54,7 @@ dependencies:
   # hidden_drawer_menu: ^3.0.1
 
   material_ui: any
+  url_launcher: ^6.3.3
 dev_dependencies:
   flutter_test:
     sdk: flutter

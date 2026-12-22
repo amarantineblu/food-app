@@ -1,7 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import 'package:app_1/features/auth/data/auth_service.dart';
 import 'package:app_1/features/store/application/store_controller.dart';
+import 'package:app_1/features/store/data/paystack_payment_service.dart';
 
 class CheckoutPage extends StatefulWidget {
   const CheckoutPage({super.key});
@@ -14,7 +17,10 @@ class _CheckoutPageState extends State<CheckoutPage> {
   final _formKey = GlobalKey<FormState>();
   final _addressController = TextEditingController();
   final _phoneController = TextEditingController();
+  final _paymentService = PaystackPaymentService();
+  PaystackCheckout? _checkout;
   bool _isSubmitting = false;
+  String? _errorMessage;
 
   @override
   void dispose() {
@@ -23,31 +29,129 @@ class _CheckoutPageState extends State<CheckoutPage> {
     super.dispose();
   }
 
-  void _placeDemoOrder() {
+  Future<String> _requireIdToken() async {
+    final token = await context.read<AuthService>().getIdToken();
+    if (token == null) {
+      throw StateError('Please sign in again before continuing to payment.');
+    }
+    return token;
+  }
+
+  String _errorText(Object error) =>
+      error.toString().replaceFirst(RegExp(r'^Bad state: '), '');
+
+  Future<void> _startPayment() async {
     if (!_formKey.currentState!.validate()) return;
-    setState(() => _isSubmitting = true);
-    final order = context.read<DemoStore>().placeOrder(
-      address: _addressController.text.trim(),
-      phone: _phoneController.text.trim(),
-    );
-    if (!mounted) return;
-    setState(() => _isSubmitting = false);
-    if (order == null) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Your cart is empty.')));
+    final store = context.read<DemoStore>();
+    if (store.cartLines.isEmpty) {
+      setState(() => _errorMessage = 'Your cart is empty.');
       return;
     }
-    Navigator.pushNamedAndRemoveUntil(
-      context,
-      '/orders',
-      (route) => route.isFirst,
-    );
+    setState(() {
+      _isSubmitting = true;
+      _errorMessage = null;
+    });
+
+    try {
+      final expectedAmountMinor = (store.cartTotal * 100).round();
+      final checkout = await _paymentService.initialize(
+        idToken: await _requireIdToken(),
+        currency: 'USD',
+        items: [
+          for (final line in store.cartLines)
+            (productId: line.product.id, quantity: line.quantity),
+        ],
+      );
+      if (checkout.amountMinor != expectedAmountMinor ||
+          checkout.currency != 'USD') {
+        throw StateError(
+          'The server total does not match your cart. Please refresh and try again.',
+        );
+      }
+      if (!mounted) return;
+      setState(() => _checkout = checkout);
+      final opened = await launchUrl(
+        Uri.parse(checkout.authorizationUrl),
+        mode: LaunchMode.externalApplication,
+      );
+      if (!opened) {
+        throw StateError('Could not open the Paystack checkout page.');
+      }
+    } catch (error) {
+      if (mounted) setState(() => _errorMessage = _errorText(error));
+    } finally {
+      if (mounted) setState(() => _isSubmitting = false);
+    }
+  }
+
+  Future<void> _openPaymentPage() async {
+    final checkout = _checkout;
+    if (checkout == null) return;
+    try {
+      final opened = await launchUrl(
+        Uri.parse(checkout.authorizationUrl),
+        mode: LaunchMode.externalApplication,
+      );
+      if (!opened) {
+        throw StateError('Could not open the Paystack checkout page.');
+      }
+    } catch (error) {
+      if (mounted) setState(() => _errorMessage = _errorText(error));
+    }
+  }
+
+  Future<void> _verifyPayment() async {
+    final checkout = _checkout;
+    if (checkout == null) return;
+    setState(() {
+      _isSubmitting = true;
+      _errorMessage = null;
+    });
+
+    try {
+      final verification = await _paymentService.verify(
+        idToken: await _requireIdToken(),
+        reference: checkout.reference,
+      );
+      if (!mounted) return;
+      final store = context.read<DemoStore>();
+      final currentAmountMinor = (store.cartTotal * 100).round();
+      if (!verification.paid) {
+        throw StateError('Payment is not confirmed yet. Please try again.');
+      }
+      if (verification.reference != checkout.reference ||
+          verification.amountMinor != checkout.amountMinor ||
+          verification.amountMinor != currentAmountMinor ||
+          verification.currency != checkout.currency) {
+        throw StateError(
+          'Payment details do not match this order. Please contact support.',
+        );
+      }
+
+      final order = store.placeOrder(
+        address: _addressController.text.trim(),
+        phone: _phoneController.text.trim(),
+        paymentReference: verification.reference,
+      );
+      if (order == null) throw StateError('Your cart is empty.');
+      if (!mounted) return;
+      Navigator.pushNamedAndRemoveUntil(
+        context,
+        '/orders',
+        (route) => route.isFirst,
+      );
+    } catch (error) {
+      if (mounted) setState(() => _errorMessage = _errorText(error));
+    } finally {
+      if (mounted) setState(() => _isSubmitting = false);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final store = context.watch<DemoStore>();
+    final hasPayment = _checkout != null;
+
     return Scaffold(
       appBar: AppBar(title: const Text('Checkout')),
       body: Center(
@@ -62,7 +166,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
               ),
               const SizedBox(height: 6),
               const Text(
-                'Add delivery details to create a demo order.',
+                'Sign-in is required to pay. Your delivery details stay with this order.',
                 style: TextStyle(color: Color(0xFF8C7E75)),
               ),
               const SizedBox(height: 22),
@@ -108,25 +212,13 @@ class _CheckoutPageState extends State<CheckoutPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Payment',
+                        'Paystack payment',
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                       const SizedBox(height: 8),
-                      const Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Icon(
-                            Icons.info_outline_rounded,
-                            color: Color(0xFFE87345),
-                          ),
-                          SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              'Payment is a demo step only. No card details are requested and no payment will be processed.',
-                              style: TextStyle(height: 1.4),
-                            ),
-                          ),
-                        ],
+                      const Text(
+                        'Complete payment on Paystack, return here, and verify it. The order is created only after the PHP server confirms payment.',
+                        style: TextStyle(height: 1.4),
                       ),
                     ],
                   ),
@@ -138,9 +230,9 @@ class _CheckoutPageState extends State<CheckoutPage> {
                   padding: const EdgeInsets.all(16),
                   child: Row(
                     children: [
-                      const Expanded(child: Text('Demo order total')),
+                      const Expanded(child: Text('Order total')),
                       Text(
-                        '\$${store.cartTotal.toStringAsFixed(2)}',
+                        '\$${store.cartTotal.toStringAsFixed(2)} USD',
                         style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
@@ -150,9 +242,21 @@ class _CheckoutPageState extends State<CheckoutPage> {
                   ),
                 ),
               ),
+              if (_errorMessage != null) ...[
+                const SizedBox(height: 12),
+                Text(
+                  _errorMessage!,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              ],
               const SizedBox(height: 18),
               FilledButton(
-                onPressed: _isSubmitting ? null : _placeDemoOrder,
+                onPressed:
+                    _isSubmitting
+                        ? null
+                        : hasPayment
+                        ? _openPaymentPage
+                        : _startPayment,
                 child:
                     _isSubmitting
                         ? const SizedBox(
@@ -160,8 +264,19 @@ class _CheckoutPageState extends State<CheckoutPage> {
                           width: 20,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                        : const Text('Place demo order'),
+                        : Text(
+                          hasPayment
+                              ? 'Open Paystack checkout'
+                              : 'Continue to Paystack',
+                        ),
               ),
+              if (hasPayment) ...[
+                const SizedBox(height: 10),
+                OutlinedButton(
+                  onPressed: _isSubmitting ? null : _verifyPayment,
+                  child: const Text('I have paid — verify payment'),
+                ),
+              ],
             ],
           ),
         ),

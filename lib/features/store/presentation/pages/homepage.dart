@@ -177,8 +177,8 @@ class _HomePageState extends State<HomePage> {
     return Row(
       children: [
         Container(
-          height: 44,
-          width: 44,
+          height: 40,
+          width: 40,
           decoration: BoxDecoration(
             color: _accent.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(15),
@@ -186,30 +186,45 @@ class _HomePageState extends State<HomePage> {
           child: const Icon(Icons.restaurant_menu, color: _accent),
         ),
         const SizedBox(width: 12),
-        const Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Appetit',
-              style: TextStyle(
-                color: _ink,
-                fontSize: 19,
-                fontWeight: FontWeight.w700,
+        const Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Appetit',
+                style: TextStyle(
+                  color: _ink,
+                  fontSize: 19,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
-            ),
-            Text(
-              'GOOD FOOD, GOOD MOOD',
-              style: TextStyle(
-                color: _muted,
-                fontSize: 9,
-                letterSpacing: 1,
-                fontWeight: FontWeight.w600,
+              Text(
+                'GOOD FOOD, GOOD MOOD',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: _muted,
+                  fontSize: 9,
+                  letterSpacing: 1,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-        const Spacer(),
-        const SizedBox(width: 8),
+        const SizedBox(width: 4),
+        IconButton(
+          tooltip: 'Account',
+          onPressed: () => _open('/account'),
+          style: IconButton.styleFrom(
+            backgroundColor: Colors.white,
+            foregroundColor: _ink,
+            side: const BorderSide(color: Color(0xFFF0E8E1)),
+            fixedSize: const Size(40, 40),
+          ),
+          icon: const Icon(Icons.person_outline_rounded),
+        ),
+        const SizedBox(width: 4),
         _CartButton(count: store.cartItemCount, onTap: () => _open('/cart')),
       ],
     );
@@ -369,7 +384,7 @@ class _CartButton extends StatelessWidget {
         backgroundColor: Colors.white,
         foregroundColor: const Color(0xFF30241F),
         side: const BorderSide(color: Color(0xFFF0E8E1)),
-        fixedSize: const Size(44, 44),
+        fixedSize: const Size(40, 40),
       ),
       icon: Badge(
         isLabelVisible: count > 0,

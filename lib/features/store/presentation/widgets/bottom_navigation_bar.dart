@@ -5,17 +5,39 @@ import 'package:app_1/features/store/application/store_controller.dart';
 
 class BottomNavigationBarWidget extends StatelessWidget {
   final int currentIndex;
-  // int _onTap = 0;
 
-  const BottomNavigationBarWidget({
-    super.key,
-    required this.currentIndex,
-    // required this.onTap,
-  });
+  const BottomNavigationBarWidget({super.key, required this.currentIndex});
 
   @override
   Widget build(BuildContext context) {
     final isAdmin = context.watch<DemoStore>().isAdmin;
+    final items = <BottomNavigationBarItem>[
+      const BottomNavigationBarItem(
+        icon: Icon(Icons.home_outlined),
+        label: 'Homepage',
+      ),
+      const BottomNavigationBarItem(
+        icon: Icon(Icons.fastfood),
+        label: 'All Food',
+      ),
+      const BottomNavigationBarItem(
+        icon: Icon(Icons.shopping_cart),
+        label: 'Cart',
+      ),
+      const BottomNavigationBarItem(
+        icon: Icon(Icons.receipt_long),
+        label: 'Orders',
+      ),
+    ];
+    if (isAdmin) {
+      items.add(
+        const BottomNavigationBarItem(
+          icon: Icon(Icons.admin_panel_settings),
+          label: 'Admin',
+        ),
+      );
+    }
+
     return BottomNavigationBar(
       currentIndex: currentIndex,
       type: BottomNavigationBarType.fixed,
@@ -39,34 +61,11 @@ class BottomNavigationBarWidget extends StatelessWidget {
             Navigator.pushNamed(context, '/orders');
             break;
           case 4:
-            Navigator.pushNamed(context, isAdmin ? '/admin' : '/dashboard');
+            if (isAdmin) Navigator.pushNamed(context, '/admin');
             break;
         }
       },
-      items: [
-        BottomNavigationBarItem(
-          icon: const Icon(Icons.home_outlined),
-          label: 'Homepage',
-        ),
-        const BottomNavigationBarItem(
-          icon: Icon(Icons.fastfood),
-          label: 'All Food',
-        ),
-        const BottomNavigationBarItem(
-          icon: Icon(Icons.shopping_cart),
-          label: 'Cart',
-        ),
-        const BottomNavigationBarItem(
-          icon: Icon(Icons.receipt_long),
-          label: 'Orders',
-        ),
-        BottomNavigationBarItem(
-          icon: Icon(
-            isAdmin ? Icons.admin_panel_settings : Icons.dashboard_outlined,
-          ),
-          label: isAdmin ? 'Admin' : 'Dashboard',
-        ),
-      ],
+      items: items,
     );
   }
 }

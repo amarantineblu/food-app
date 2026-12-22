@@ -1,7 +1,6 @@
 import 'dart:typed_data';
 
 class DemoProduct {
-
   //Constructor
   const DemoProduct({
     required this.id,
@@ -13,7 +12,7 @@ class DemoProduct {
     this.imageBytes,
   });
 
-// Properties
+  // Properties
   final String id;
   final String name;
   final String description;
@@ -77,7 +76,8 @@ class DemoOrder {
     required this.address,
     required this.phone,
     required this.createdAt,
-    this.status = 'Pending payment (demo)',
+    required this.paymentReference,
+    this.status = 'Paid via Paystack',
   });
 
   final String number;
@@ -85,6 +85,7 @@ class DemoOrder {
   final String address;
   final String phone;
   final DateTime createdAt;
+  final String paymentReference;
   String status;
 
   double get total => lines.fold(0, (sum, line) => sum + line.total);

@@ -177,7 +177,11 @@ class DemoStore extends ChangeNotifier {
     notifyListeners();
   }
 
-  DemoOrder? placeOrder({required String address, required String phone}) {
+  DemoOrder? placeOrder({
+    required String address,
+    required String phone,
+    required String paymentReference,
+  }) {
     if (_cart.isEmpty) return null;
     final order = DemoOrder(
       number: 'AP-${_nextOrderNumber++}',
@@ -192,6 +196,7 @@ class DemoStore extends ChangeNotifier {
       address: address,
       phone: phone,
       createdAt: DateTime.now(),
+      paymentReference: paymentReference,
     );
     _orders.insert(0, order);
     _cart.clear();

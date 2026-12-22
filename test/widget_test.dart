@@ -1,26 +1,70 @@
 import 'package:app_1/app/app.dart';
+import 'package:app_1/features/auth/data/auth_service.dart';
 import 'package:app_1/features/store/application/store_controller.dart';
+import 'package:app_1/features/store/presentation/pages/homepage.dart';
 import 'package:app_1/features/store/presentation/widgets/bottom_navigation_bar.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
 void main() {
-  testWidgets('customer can open the dashboard from bottom navigation', (
+  testWidgets('customer can open sign in from the homepage account icon', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const App());
+    await tester.pumpWidget(_testApp());
 
     expect(find.text('Homepage'), findsOneWidget);
-    expect(find.text('Dashboard'), findsOneWidget);
-    await tester.tap(find.text('Dashboard'));
+    expect(find.text('Dashboard'), findsNothing);
+    await tester.tap(find.byTooltip('Account'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Welcome back'), findsOneWidget);
+  });
+
+  testWidgets('authenticated user sees the dashboard from the account icon', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      _testApp(
+        const AppUser(
+          email: 'jamie@example.demo',
+          displayName: 'Jamie Rivera',
+          isAnonymous: false,
+        ),
+      ),
+    );
+
+    await tester.tap(find.byTooltip('Account'));
     await tester.pumpAndSettle();
 
     expect(find.text('Your dashboard'), findsOneWidget);
+    expect(find.textContaining('Welcome, Jamie Rivera'), findsOneWidget);
+    expect(find.byType(BottomNavigationBar), findsNothing);
     expect(find.text('Dishes to explore'), findsOneWidget);
   });
 
-  testWidgets('customer can place a demo order from the cart', (
+  testWidgets('authenticated user can continue to checkout', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      _testApp(
+        const AppUser(
+          email: 'jamie@example.demo',
+          displayName: 'Jamie Rivera',
+          isAnonymous: false,
+        ),
+      ),
+    );
+
+    Navigator.of(tester.element(find.byType(HomePage))).pushNamed('/checkout');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Checkout'), findsOneWidget);
+    expect(find.text('Continue to Paystack'), findsOneWidget);
+    expect(find.text('Welcome back'), findsNothing);
+  });
+
+  testWidgets('checkout requires sign in and preserves the cart', (
     WidgetTester tester,
   ) async {
     tester.view.physicalSize = const Size(390, 844);
@@ -28,7 +72,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const App());
+    await tester.pumpWidget(_testApp());
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
     await tester.pumpAndSettle();
     expect(find.text('Roasted tomato pasta'), findsOneWidget);
@@ -45,19 +89,11 @@ void main() {
 
     await tester.tap(find.text('Continue to checkout'));
     await tester.pumpAndSettle();
-    await tester.enterText(
-      find.byType(TextFormField).at(0),
-      '42 Garden Street',
-    );
-    await tester.enterText(find.byType(TextFormField).at(1), '5551234567');
-    await tester.tap(find.text('Place demo order'));
-    await tester.pumpAndSettle();
+    expect(find.text('Welcome back'), findsOneWidget);
 
-    expect(find.text('AP-1001'), findsOneWidget);
-    expect(find.textContaining('Pending payment (demo)'), findsOneWidget);
-    await tester.tap(find.byType(ExpansionTile).first);
+    await tester.pageBack();
     await tester.pumpAndSettle();
-    expect(find.text('Deliver to: 42 Garden Street'), findsOneWidget);
+    expect(find.text('Roasted tomato pasta'), findsOneWidget);
   });
 
   testWidgets('store layout adapts to phone and desktop widths', (
@@ -66,7 +102,7 @@ void main() {
     for (final size in [const Size(360, 800), const Size(1440, 900)]) {
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
-      await tester.pumpWidget(const App());
+      await tester.pumpWidget(_testApp());
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
@@ -85,7 +121,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const App());
+    await tester.pumpWidget(_testApp());
     Provider.of<DemoStore>(
       tester.element(find.byType(BottomNavigationBarWidget)),
       listen: false,
@@ -115,4 +151,36 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.widget<Switch>(find.byType(Switch).at(1)).value, isFalse);
   });
+}
+
+App _testApp([AppUser? user]) => App(authService: _FakeAuthService(user));
+
+class _FakeAuthService implements AuthService {
+  const _FakeAuthService(this.currentUser);
+
+  @override
+  final AppUser? currentUser;
+
+  @override
+  Stream<AppUser?> get user => Stream<AppUser?>.value(currentUser);
+
+  @override
+  Future<String?> getIdToken() async =>
+      currentUser == null ? null : 'test-token';
+
+  @override
+  Future<AppUser> register({
+    required String name,
+    required String email,
+    required String password,
+  }) async => throw UnimplementedError();
+
+  @override
+  Future<void> signOut() async {}
+
+  @override
+  Future<AppUser> signIn({
+    required String email,
+    required String password,
+  }) async => throw UnimplementedError();
 }

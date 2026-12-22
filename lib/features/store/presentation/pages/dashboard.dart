@@ -1,20 +1,43 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import 'package:app_1/features/auth/data/auth_service.dart';
 import 'package:app_1/features/store/application/store_controller.dart';
-import 'package:app_1/features/store/presentation/widgets/bottom_navigation_bar.dart';
 
 class DashboardPage extends StatelessWidget {
-  const DashboardPage({super.key});
+  const DashboardPage({super.key, required this.user});
+
+  final AppUser user;
 
   @override
   Widget build(BuildContext context) {
     final store = context.watch<DemoStore>();
     final size = MediaQuery.sizeOf(context);
     final columns = size.width >= 760 ? 3 : 1;
+    final name = user.displayName?.trim();
+    final greetingName =
+        name == null || name.isEmpty ? user.email ?? 'there' : name;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Your dashboard')),
+      appBar: AppBar(
+        title: const Text('Your dashboard'),
+        actions: [
+          IconButton(
+            tooltip: 'Sign out',
+            onPressed: () async {
+              try {
+                await context.read<AuthService>().signOut();
+              } catch (error) {
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('Unable to sign out: $error')),
+                );
+              }
+            },
+            icon: const Icon(Icons.logout),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -23,7 +46,7 @@ class DashboardPage extends StatelessWidget {
               padding: const EdgeInsets.all(20),
               children: [
                 Text(
-                  'A little overview of your Appetit activity.',
+                  'Welcome, $greetingName. Here is your Appetit activity.',
                   style: Theme.of(context).textTheme.bodyLarge,
                 ),
                 const SizedBox(height: 20),
@@ -89,7 +112,6 @@ class DashboardPage extends StatelessWidget {
           ),
         ),
       ),
-      bottomNavigationBar: const BottomNavigationBarWidget(currentIndex: 4),
     );
   }
 }

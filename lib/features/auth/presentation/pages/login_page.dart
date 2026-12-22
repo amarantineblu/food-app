@@ -1,20 +1,10 @@
-// ignore_for_file: unused_import, unnecessary_null_comparison, avoid_print, avoid_unnecessary_containers, unused_local_variable, use_build_context_synchronously
-// ignore_for_file: depend_on_referenced_packages
-
-import 'package:app_1/core/constants/app_constants.dart';
-import 'package:app_1/features/store/application/store_controller.dart';
-import 'package:app_1/features/store/presentation/pages/homepage.dart';
-import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:app_1/features/auth/presentation/pages/register_page.dart';
 import 'package:provider/provider.dart';
-
-import 'dart:async';
-import 'package:http/http.dart' as http;
-import 'dart:convert';
-
 import 'package:firebase_auth/firebase_auth.dart';
+
 import 'package:app_1/features/auth/data/auth_service.dart';
+import 'package:app_1/features/auth/presentation/pages/register_page.dart';
+import 'package:app_1/features/store/application/store_controller.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -24,160 +14,158 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final AuthService _auth = AuthService();
   final _formKey = GlobalKey<FormState>();
-  String email = '';
-  String password = '';
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+  bool _isSubmitting = false;
+  String? _errorMessage;
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _signIn() async {
+    if (!_formKey.currentState!.validate()) return;
+    setState(() {
+      _isSubmitting = true;
+      _errorMessage = null;
+    });
+
+    try {
+      final user = await context.read<AuthService>().signIn(
+        email: _emailController.text,
+        password: _passwordController.text,
+      );
+      if (!mounted) return;
+      context.read<DemoStore>().setCurrentUserEmail(user.email ?? '');
+    } on FirebaseAuthException catch (error) {
+      if (!mounted) return;
+      setState(() => _errorMessage = _authErrorMessage(error));
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _errorMessage = 'Unable to sign in: $error');
+    } finally {
+      if (mounted) setState(() => _isSubmitting = false);
+    }
+  }
+
+  String _authErrorMessage(FirebaseAuthException error) {
+    return switch (error.code) {
+      'invalid-email' => 'Enter a valid email address.',
+      'user-not-found' ||
+      'wrong-password' ||
+      'invalid-credential' => 'The email or password is incorrect.',
+      'too-many-requests' => 'Too many attempts. Please try again later.',
+      _ => error.message ?? 'Unable to sign in. Please try again.',
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: Center(
-            heightFactor: 1.0,
-            child: Column(
-              children: [
-                Text(
-                  'Login',
-                  textAlign: TextAlign.start,
-                  style: TextStyle(
-                    fontSize: AppConstants.headingFontSize,
-                    fontWeight: AppConstants.boldFontWeight,
-                    color: Colors.white,
-                  ),
-                ),
-                Form(
-                  key: _formKey,
-                  child: Column(
-                    children: [
-                      TextFormField(
-                        decoration: AppConstants.authInputDecoration.copyWith(
-                          hintText: 'Please input your email',
-                          labelText: 'Email',
+      appBar: AppBar(title: const Text('Sign in')),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 480),
+          child: ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.all(24),
+            children: [
+              Text(
+                'Welcome back',
+                style: Theme.of(context).textTheme.headlineMedium,
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Sign in to view your dashboard and complete checkout.',
+              ),
+              const SizedBox(height: 24),
+              Form(
+                key: _formKey,
+                child: Column(
+                  children: [
+                    TextFormField(
+                      controller: _emailController,
+                      keyboardType: TextInputType.emailAddress,
+                      autofillHints: const [AutofillHints.email],
+                      decoration: const InputDecoration(
+                        labelText: 'Email',
+                        prefixIcon: Icon(Icons.email_outlined),
+                      ),
+                      validator: (value) {
+                        if (value == null ||
+                            !RegExp(
+                              r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
+                            ).hasMatch(value.trim())) {
+                          return 'Enter a valid email address.';
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 14),
+                    TextFormField(
+                      controller: _passwordController,
+                      obscureText: true,
+                      autofillHints: const [AutofillHints.password],
+                      decoration: const InputDecoration(
+                        labelText: 'Password',
+                        prefixIcon: Icon(Icons.lock_outline),
+                      ),
+                      validator:
+                          (value) =>
+                              value == null || value.isEmpty
+                                  ? 'Enter your password.'
+                                  : null,
+                    ),
+                    if (_errorMessage != null) ...[
+                      const SizedBox(height: 14),
+                      Text(
+                        _errorMessage!,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
                         ),
-                        validator: (value) {
-                          if (!value!.contains('@') ||
-                              value == null ||
-                              value.isEmpty) {
-                            return 'Please input a valid email';
-                          }
-                          return null;
-                        },
-                        onSaved: (value) {
-                          email = value!;
-                        },
-                      ),
-
-                      TextFormField(
-                        decoration: InputDecoration(labelText: 'Password'),
-                        obscureText: true,
-                        onSaved: (value) {
-                          password = value!;
-                        },
-                      ),
-                      ElevatedButton(
-                        onPressed: () {
-                          if (_formKey.currentState!.validate()) {
-                            _formKey.currentState!.save();
-                            // print({'email : $email', 'password: $password'});
-                            loginUser(email, password, context);
-                          }
-                        },
-                        child: Text('Login'),
-                      ),
-                      ElevatedButton(
-                        onPressed: () async {
-                          // _formKey.currentState!.save();
-                          // // print({'email : $email', 'password: $password'});
-                          // loginUser(email, password, context);
-                          dynamic result = await _auth.signInAnonymously();
-                          if (result == null) {
-                            print('error signin in');
-                          } else {
-                            print('signed in');
-                            print(result.uid);
-                          }
-                        },
-                        child: Text('Login Anonymously'),
-                      ),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: [
-                          Expanded(
-                            child: OutlinedButton(
-                              onPressed: () {},
-                              child: Icon(Icons.mark_email_read_sharp),
-                            ),
-                          ),
-                          Expanded(
-                            child: OutlinedButton(
-                              onPressed: () {},
-                              child: Icon(Icons.apple_rounded),
-                            ),
-                          ),
-                        ],
                       ),
                     ],
-                  ),
-                ),
-                Container(
-                  child: RichText(
-                    text: TextSpan(
-                      children: [
-                        TextSpan(
-                          text: 'Already have an account?',
-                          style: TextStyle(color: Colors.grey),
-                        ),
-                        TextSpan(
-                          text: ' Register',
-                          style: TextStyle(color: Colors.white),
-                          recognizer:
-                              TapGestureRecognizer()
-                                ..onTap = () {
-                                  Navigator.pushReplacement(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) => RegisterPage(),
-                                    ),
-                                  );
-                                },
-                        ),
-                      ],
+                    const SizedBox(height: 20),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton(
+                        onPressed: _isSubmitting ? null : _signIn,
+                        child:
+                            _isSubmitting
+                                ? const SizedBox(
+                                  height: 20,
+                                  width: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                                : const Text('Sign in'),
+                      ),
                     ),
-                  ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+              const SizedBox(height: 12),
+              TextButton(
+                onPressed:
+                    _isSubmitting
+                        ? null
+                        : () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const RegisterPage(),
+                          ),
+                        ),
+                child: const Text('New here? Create an account'),
+              ),
+            ],
           ),
         ),
       ),
     );
-  }
-}
-
-loginUser(String email, String password, BuildContext context) async {
-  try {
-    // 192.168.142.57
-    final url = Uri.parse(
-      "http::/localhost/dashboard/flutter_food_app/auth/login.php",
-    );
-    final response = await http.post(
-      url,
-      headers: {"Content-Type": 'application/json'},
-      body: jsonEncode({'email': email, 'password': password}),
-    );
-
-    // print(response.statusCode);
-    if (response.statusCode == 200) {
-      context.read<DemoStore>().setCurrentUserEmail(email);
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (context) => const HomePage()),
-      );
-    }
-  } catch (e) {
-    print('Request Failed: $e');
   }
 }

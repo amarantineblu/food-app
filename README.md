@@ -42,35 +42,61 @@ relative paths.
 
 ```sh
 flutter pub get
-flutter run
+flutter run --dart-define=PAYSTACK_API_BASE_URL=https://your-domain.example/api/payments
 ```
 
 Firebase initialization is still configured in `lib/main.dart`. Provide valid
-Firebase platform configuration before running on a new project or device.
+Firebase platform configuration and enable Email/Password sign-in before
+running on a new project or device.
 
 ## Demo features
 
 - Browse products and add/remove quantities in the shopping cart.
-- Submit a demo checkout with delivery contact details and review order history.
+- Add products to a cart without an account; sign in is required to pay.
+- Pay with Paystack and review orders after the PHP API verifies payment.
 - Open **Admin** to add, edit, or remove products, adjust sample user roles and
-  account status, and change demo order statuses.
+  account status, and change order statuses.
 - Product and order screens use responsive layouts; product photography is
   cropped with `BoxFit.cover` rather than stretched.
 
-**Important:** The storefront, cart, checkout and admin panel currently use
-in-memory demo data. Changes disappear when the app restarts. Checkout does not
-process payments, and the admin panel has no authentication or authorization.
-Do not use it to handle real customer or payment data.
+**Important:** The storefront, cart, and order history use in-memory demo data;
+changes disappear when the app restarts. The admin panel is a demo and must be
+protected by server-side authorization before production use.
 
 ## Connecting a backend
 
-The repository does not include the PHP source or a complete API for users,
-products, roles, carts, and orders. To make the demo persistent and production
-safe, connect the Flutter screens to your PHP API, store passwords using
-server-side password hashing, enforce admin authorization on the server, and
-create orders using server-validated product prices and quantities. Integrate
-online payments through a payment provider's server-side flow; never collect
-or store raw card details in this app.
+The Paystack secret key must stay on the PHP server. The app sends requests to
+`PAYSTACK_API_BASE_URL/initialize` and `/verify`, authenticated with a Firebase
+ID token in the `Authorization: Bearer ...` header.
+
+`POST /initialize` receives:
+
+```json
+{
+  "currency": "USD",
+  "items": [{"product_id": "pasta", "quantity": 2}]
+}
+```
+
+The PHP server must verify the Firebase ID token, calculate prices from its own
+trusted catalog, initialize the Paystack transaction, and return:
+
+```json
+{
+  "authorization_url": "https://checkout.paystack.com/...",
+  "reference": "server-generated-reference",
+  "amount_minor": 2900,
+  "currency": "USD"
+}
+```
+
+`POST /verify` receives `{"reference":"server-generated-reference"}`. The PHP
+server must verify the Firebase token again, bind the reference to that user,
+verify the reference directly with Paystack, and return
+`{"paid":true,"reference":"...","amount_minor":2900,"currency":"USD"}` only when
+the verified amount and currency match the initialized transaction. The app
+creates an order only after this verification succeeds. Never return or embed
+the Paystack secret key in the Flutter app, and never trust client-sent prices.
 
 ## Tests
 
