@@ -62,7 +62,7 @@ class _MyHomePageState extends State<MyHomePage> {
                 // backgroundBlendMode: ,
                 image: DecorationImage(
                   image: AssetImage('assets/images/background_1.jpg'),
-                  fit: BoxFit.fill,
+                  fit: BoxFit.cover,
                 ),
               ),
               child: Center(

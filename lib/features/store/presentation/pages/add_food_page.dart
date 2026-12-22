@@ -235,11 +235,11 @@ class _AddFoodPageState extends State<AddFoodPage> {
     final currentProduct = widget.product;
     Widget image;
     if (_imageBytes != null) {
-      image = Image.memory(_imageBytes!, fit: BoxFit.cover);
+      image = Image.memory(_imageBytes!, fit: BoxFit.contain);
     } else if (currentProduct != null && currentProduct.image.isNotEmpty) {
       image = Image.asset(
         currentProduct.image,
-        fit: BoxFit.cover,
+        fit: BoxFit.contain,
         errorBuilder: (context, error, stackTrace) => const _ImagePlaceholder(),
       );
     } else {

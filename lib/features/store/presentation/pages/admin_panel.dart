@@ -121,12 +121,12 @@ class _AdminProductTile extends StatelessWidget {
                 height: 128,
                 child:
                     product.imageBytes != null
-                        ? Image.memory(product.imageBytes!, fit: BoxFit.cover)
+                        ? Image.memory(product.imageBytes!, fit: BoxFit.contain)
                         : product.image.isEmpty
                         ? const _AdminImagePlaceholder()
                         : Image.asset(
                           product.image,
-                          fit: BoxFit.cover,
+                          fit: BoxFit.contain,
                           errorBuilder:
                               (context, error, stackTrace) =>
                                   const _AdminImagePlaceholder(),

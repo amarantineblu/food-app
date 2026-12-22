@@ -35,6 +35,10 @@ class StoreProductCard extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
+                const ColoredBox(
+                  color: Color(0xFFF5EDE6),
+                  child: SizedBox.expand(),
+                ),
                 _ProductImage(product: product),
                 Positioned(
                   top: 10,
@@ -153,14 +157,14 @@ class _ProductImage extends StatelessWidget {
     if (product.imageBytes case final bytes?) {
       return Image.memory(
         bytes,
-        fit: BoxFit.cover,
+        fit: BoxFit.contain,
         errorBuilder: (context, error, stackTrace) => const _ImagePlaceholder(),
       );
     }
     if (product.image.isEmpty) return const _ImagePlaceholder();
     return Image.asset(
       product.image,
-      fit: BoxFit.cover,
+      fit: BoxFit.contain,
       errorBuilder: (context, error, stackTrace) => const _ImagePlaceholder(),
     );
   }

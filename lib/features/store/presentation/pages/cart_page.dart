@@ -11,11 +11,10 @@ import 'package:app_1/features/store/domain/models/demo_models.dart';
 class CartPage extends StatelessWidget {
   const CartPage({super.key});
 
-
-// void _open(BuildContext context, String route) {
-//   Navigator.pushNamed(context, route);
-// }
-   @override
+  // void _open(BuildContext context, String route) {
+  //   Navigator.pushNamed(context, route);
+  // }
+  @override
   Widget build(BuildContext context) {
     print('CartPage build called');
     final store = context.watch<DemoStore>();
@@ -83,7 +82,7 @@ class CartPage extends StatelessWidget {
                 ),
               ),
       bottomNavigationBar: BottomNavigationBarWidget(
-        currentIndex: 2
+        currentIndex: 2,
         // onTap: (route) => _open(context, route),
       ),
     );
@@ -119,12 +118,12 @@ class _CartItemTile extends StatelessWidget {
                 height: 80,
                 child:
                     product.imageBytes != null
-                        ? Image.memory(product.imageBytes!, fit: BoxFit.cover)
+                        ? Image.memory(product.imageBytes!, fit: BoxFit.contain)
                         : product.image.isEmpty
                         ? const _CartImageFallback()
                         : Image.asset(
                           product.image,
-                          fit: BoxFit.cover,
+                          fit: BoxFit.contain,
                           errorBuilder:
                               (context, error, stackTrace) =>
                                   const _CartImageFallback(),

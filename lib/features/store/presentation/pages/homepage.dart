@@ -183,7 +183,13 @@ class _HomePageState extends State<HomePage> {
             color: _accent.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(15),
           ),
-          child: const Icon(Icons.restaurant_menu, color: _accent),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(15),
+            child: Image.asset(
+              'assets/images/appetit_launcher_icon.png',
+              fit: BoxFit.cover,
+            ),
+          ),
         ),
         const SizedBox(width: 12),
         const Expanded(
