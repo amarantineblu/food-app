@@ -11,6 +11,7 @@ void main() {
   ) async {
     await tester.pumpWidget(const App());
 
+    expect(find.text('Homepage'), findsOneWidget);
     expect(find.text('Dashboard'), findsOneWidget);
     await tester.tap(find.text('Dashboard'));
     await tester.pumpAndSettle();

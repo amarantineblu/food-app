@@ -79,7 +79,8 @@ class DemoStore extends ChangeNotifier {
   List<DemoUser> get users => List.unmodifiable(_users);
   bool get isAdmin => _users.any(
     (user) =>
-        user.email == _currentUserEmail && user.role.toLowerCase() == 'admin',
+        user.email.toLowerCase() == _currentUserEmail &&
+        user.role.toLowerCase() == 'admin',
   );
   Map<String, int> get cart => Map.unmodifiable(_cart);
   int get cartItemCount =>

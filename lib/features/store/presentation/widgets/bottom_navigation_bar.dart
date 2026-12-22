@@ -40,7 +40,7 @@ class BottomNavigationBarWidget extends StatelessWidget {
       items: [
         BottomNavigationBarItem(
           icon: const Icon(Icons.home_outlined),
-          label: 'Home',
+          label: 'Homepage',
         ),
         const BottomNavigationBarItem(
           icon: Icon(Icons.fastfood),
