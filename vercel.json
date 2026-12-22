@@ -1,8 +1,6 @@
 
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": "other",
-  "installCommand": "git clone https://github.com/flutter/flutter.git --depth 1 -b stable flutter && ./flutter/bin/flutter doctor",
-  "buildCommand": "./flutter/bin/flutter build web --release",
+  "buildCommand": "git clone https://github.com/flutter/flutter.git --depth 1 -b stable /tmp/flutter && /tmp/flutter/bin/flutter build web --release",
   "outputDirectory": "build/web"
 }
