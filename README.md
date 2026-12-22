@@ -49,6 +49,23 @@ Firebase initialization is still configured in `lib/main.dart`. Provide valid
 Firebase platform configuration and enable Email/Password sign-in before
 running on a new project or device.
 
+## Install on Android
+
+The Android launcher icon and installed app name are branded as Appetit. To
+regenerate the icon after changing its source images:
+
+```sh
+dart run flutter_launcher_icons
+```
+
+Build an installable debug APK with:
+
+```sh
+flutter build apk --debug
+```
+
+The APK is written to `build/app/outputs/flutter-apk/app-debug.apk`.
+
 ## Demo features
 
 - Browse products and add/remove quantities in the shopping cart.
@@ -56,8 +73,9 @@ running on a new project or device.
 - Pay with Paystack and review orders after the PHP API verifies payment.
 - Open **Admin** to add, edit, or remove products, adjust sample user roles and
   account status, and change order statuses.
-- Product and order screens use responsive layouts; product photography is
-  cropped with `BoxFit.cover` rather than stretched.
+- Product thumbnails preserve the full image with `BoxFit.contain`; hero and
+  onboarding backgrounds use `BoxFit.cover` to preserve proportions while
+  filling their frames.
 
 **Important:** The storefront, cart, and order history use in-memory demo data;
 changes disappear when the app restarts. The admin panel is a demo and must be
