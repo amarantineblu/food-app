@@ -53,6 +53,8 @@ class DemoUser {
   final String email;
   String role;
   bool isActive;
+
+
 }
 
 class DemoOrderLine {

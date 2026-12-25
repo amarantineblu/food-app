@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+// import 'package:firebase_auth/firebase_auth.dart';
 
 import 'package:app_1/features/auth/data/auth_service.dart';
 import 'package:app_1/features/auth/presentation/pages/register_page.dart';
 import 'package:app_1/features/store/application/store_controller.dart';
+import 'package:app_1/features/store/presentation/pages/dashboard.dart';
+import 'package:app_1/features/store/presentation/pages/admin_panel.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -39,9 +41,25 @@ class _LoginScreenState extends State<LoginScreen> {
         email: _emailController.text,
         password: _passwordController.text,
       );
+
+
+
       if (!mounted) return;
       context.read<DemoStore>().setCurrentUserEmail(user.email ?? '');
-    } on FirebaseAuthException catch (error) {
+      if (user.isAdmin) {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(
+            builder: (_) => AdminPanel(),
+          ),
+        );
+      } else {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(
+            builder: (_) => DashboardPage(user: user,),
+          ),
+        );
+      }
+    } on Exception catch (error) {
       if (!mounted) return;
       setState(() => _errorMessage = _authErrorMessage(error));
     } catch (error) {
@@ -52,14 +70,16 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  String _authErrorMessage(FirebaseAuthException error) {
-    return switch (error.code) {
+  String _authErrorMessage(Exception error) {
+    final message = error.toString().replaceFirst('Exception: ', '');
+
+    return switch (message) {
       'invalid-email' => 'Enter a valid email address.',
       'user-not-found' ||
       'wrong-password' ||
       'invalid-credential' => 'The email or password is incorrect.',
       'too-many-requests' => 'Too many attempts. Please try again later.',
-      _ => error.message ?? 'Unable to sign in. Please try again.',
+      _ => 'Unable to sign in. Please try again.',
     };
   }
 
@@ -169,3 +189,4 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 }
+

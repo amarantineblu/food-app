@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import 'package:app_1/features/store/domain/models/demo_models.dart';
 
+
 class DemoStore extends ChangeNotifier {
   final List<DemoProduct> _products = [
     const DemoProduct(
@@ -70,6 +71,7 @@ class DemoStore extends ChangeNotifier {
     ),
     DemoUser(name: 'Alex Kim', email: 'alex@example.demo', role: 'Customer'),
   ];
+
   int _nextProductId = 1;
   int _nextOrderNumber = 1001;
   String? _currentUserEmail;

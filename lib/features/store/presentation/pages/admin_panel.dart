@@ -1,3 +1,4 @@
+import 'package:app_1/features/auth/data/auth_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -7,6 +8,7 @@ import 'package:app_1/features/store/domain/models/demo_models.dart';
 import 'add_food_page.dart';
 
 class AdminPanel extends StatelessWidget {
+  // final AppUser user;
   const AdminPanel({super.key});
 
   @override

@@ -24,7 +24,7 @@ class App extends StatelessWidget {
     return MultiProvider(
       providers: [
         Provider<AuthService>.value(
-          value: authService ?? FirebaseAuthService(),
+          value: authService ?? PhpAuthService(),
         ),
         ChangeNotifierProvider(create: (_) => DemoStore()),
       ],
