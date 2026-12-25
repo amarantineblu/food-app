@@ -75,11 +75,9 @@ class PaystackPaymentService {
     required String accessToken,
     required String reference,
   }) async {
-    final response = await _post(
-      'verify',
-      accessToken,
-      {'reference': reference},
-    );
+    final response = await _post('verify', accessToken, {
+      'reference': reference,
+    });
     final paid = response['paid'];
     final responseReference = response['reference'];
     final amountMinor = response['amount_minor'];

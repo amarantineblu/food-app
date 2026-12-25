@@ -16,7 +16,6 @@ class CartPage extends StatelessWidget {
   // }
   @override
   Widget build(BuildContext context) {
-    print('CartPage build called');
     final store = context.watch<DemoStore>();
     final lines = store.cartLines;
 

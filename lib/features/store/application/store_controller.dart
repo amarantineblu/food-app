@@ -74,5 +74,4 @@ class DemoStore extends ChangeNotifier {
     notifyListeners();
     return order;
   }
-
 }

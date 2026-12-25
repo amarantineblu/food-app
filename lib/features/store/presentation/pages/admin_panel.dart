@@ -46,9 +46,9 @@ class AdminPanel extends StatelessWidget {
       await context.read<AuthService>().signOut();
     } catch (error) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Unable to sign out: $error')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Unable to sign out: $error')));
     }
   }
 

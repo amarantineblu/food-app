@@ -37,9 +37,8 @@ void main() {
           return http.Response('', 204);
         }
 
-        final id = request is http.MultipartRequest
-            ? request.fields['id']
-            : null;
+        final id =
+            request is http.MultipartRequest ? request.fields['id'] : null;
         return http.Response(
           jsonEncode({
             'product': {
@@ -115,10 +114,7 @@ void main() {
       authService: const _FakeAuthService(),
     );
 
-    await expectLater(
-      service.getProducts(),
-      throwsA(isA<FormatException>()),
-    );
+    await expectLater(service.getProducts(), throwsA(isA<FormatException>()));
     client.close();
   });
 }
