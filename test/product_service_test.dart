@@ -4,14 +4,13 @@ import 'dart:typed_data';
 import 'package:app_1/core/network/api_client.dart';
 import 'package:app_1/features/auth/data/auth_service.dart';
 import 'package:app_1/features/store/data/product_service.dart';
-import 'package:app_1/features/store/domain/models/store_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
 void main() {
   test('PHP product service performs authenticated CRUD requests', () async {
-    final requests = <http.BaseRequest>[];
+    final requests = <http.Request>[];
     final client = ApiClient(
       baseUrl: 'https://example.test/food_api/api',
       httpClient: MockClient((request) async {
@@ -37,12 +36,10 @@ void main() {
           return http.Response('', 204);
         }
 
-        final id =
-            request is http.MultipartRequest ? request.fields['id'] : null;
         return http.Response(
           jsonEncode({
             'product': {
-              'id': id ?? '8',
+              'id': '8',
               'name': 'Salad',
               'description': 'Fresh greens',
               'category': 'Lunch',
@@ -88,15 +85,14 @@ void main() {
     for (final request in requests.skip(1)) {
       expect(request.headers['Authorization'], 'Bearer test-token');
     }
-    final createRequest = requests[1] as http.MultipartRequest;
-    expect(createRequest.fields['name'], 'Salad');
-    expect(createRequest.files.single.field, 'image');
-    expect(createRequest.files.single.filename, 'salad.png');
-
-    final updateRequest = requests[2] as http.MultipartRequest;
-    expect(updateRequest.fields['id'], '8');
-    expect(updateRequest.fields['_method'], 'PUT');
-    expect(updateRequest.fields['name'], 'Updated salad');
+    expect(requests[1].body, contains('name="name"'));
+    expect(requests[1].body, contains('Salad'));
+    expect(requests[1].body, contains('name="image"; filename="salad.png"'));
+    expect(requests[2].body, contains('name="id"'));
+    expect(requests[2].body, contains('\r\n\r\n8\r\n'));
+    expect(requests[2].body, contains('name="_method"'));
+    expect(requests[2].body, contains('PUT'));
+    expect(requests[2].body, contains('Updated salad'));
     expect(requests.last.url.queryParameters['id'], '8');
 
     client.close();
