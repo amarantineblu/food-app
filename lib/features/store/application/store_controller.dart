@@ -1,9 +1,9 @@
 import 'package:flutter/foundation.dart';
 
-import 'package:app_1/features/store/domain/models/demo_models.dart';
+import 'package:app_1/features/store/domain/models/store_models.dart';
 
 class DemoStore extends ChangeNotifier {
-  final Map<String, ({DemoProduct product, int quantity})> _cart = {};
+  final Map<String, ({Product product, int quantity})> _cart = {};
   final List<DemoOrder> _orders = [];
 
   int _nextOrderNumber = 1001;
@@ -20,10 +20,10 @@ class DemoStore extends ChangeNotifier {
     (sum, line) => sum + line.product.price * line.quantity,
   );
 
-  List<({DemoProduct product, int quantity})> get cartLines =>
+  List<({Product product, int quantity})> get cartLines =>
       List.unmodifiable(_cart.values);
 
-  void addToCart(DemoProduct product) {
+  void addToCart(Product product) {
     final current = _cart[product.id];
     _cart[product.id] = (
       product: product,
@@ -75,8 +75,4 @@ class DemoStore extends ChangeNotifier {
     return order;
   }
 
-  void updateOrderStatus(DemoOrder order, String status) {
-    order.status = status;
-    notifyListeners();
-  }
 }

@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
-class DemoProduct {
-  const DemoProduct({
+class Product {
+  const Product({
     required this.id,
     required this.name,
     required this.description,
@@ -21,7 +21,7 @@ class DemoProduct {
   final Uint8List? imageBytes;
   final String? imageFileName;
 
-  factory DemoProduct.fromJson(Map<String, dynamic> json) {
+  factory Product.fromJson(Map<String, dynamic> json) {
     final id = json['id'];
     final price = json['price'];
     final image = json['image_url'] ?? json['image'];
@@ -37,7 +37,7 @@ class DemoProduct {
     if (parsedPrice == null) {
       throw const FormatException('PHP returned an invalid product price.');
     }
-    return DemoProduct(
+    return Product(
       id: id.toString(),
       name: json['name'] as String,
       description: json['description'] as String,
@@ -47,7 +47,7 @@ class DemoProduct {
     );
   }
 
-  DemoProduct copyWith({
+  Product copyWith({
     String? name,
     String? description,
     String? category,
@@ -56,7 +56,7 @@ class DemoProduct {
     Uint8List? imageBytes,
     String? imageFileName,
   }) {
-    return DemoProduct(
+    return Product(
       id: id,
       name: name ?? this.name,
       description: description ?? this.description,
@@ -100,7 +100,7 @@ class DemoOrder {
   final String phone;
   final DateTime createdAt;
   final String paymentReference;
-  String status;
+  final String status;
 
   double get total => lines.fold(0, (sum, line) => sum + line.total);
 }

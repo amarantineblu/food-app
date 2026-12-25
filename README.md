@@ -11,9 +11,7 @@ different server:
 
 ```sh
 flutter pub get
-flutter run \
-  --dart-define=API_BASE_URL=http://10.0.2.2/food_api/api \
-  --dart-define=PAYSTACK_API_BASE_URL=https://your-domain.example/api/payments
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2/food_api/api --dart-define=PAYSTACK_API_BASE_URL=https://your-domain.example/api/payments
 ```
 
 For a physical phone, use the computer's LAN IP instead of `10.0.2.2`. Use
@@ -50,14 +48,15 @@ must enforce admin permissions itself; client-side role checks are only for UI.
 
 ### Products
 
-- `GET /products` returns `{"products":[...]}`. Each product has `id`, `name`,
+- `GET /products.php` returns `{"products":[...]}`. Each product has `id`, `name`,
   `description`, `category`, `price`, and `image_url`.
-- `POST /products` creates a product using `multipart/form-data` fields
+- `POST /products.php` creates a product using `multipart/form-data` fields
   `name`, `description`, `category`, and `price`; an optional uploaded image
   uses the `image` field.
-- `POST /products/{id}` updates a product using the same multipart fields and
-  `_method=PUT`; this method override lets PHP parse uploaded files normally.
-- `DELETE /products/{id}` removes a product.
+- `POST /products.php` updates a product using the same multipart fields, an
+  `id` field, and `_method=PUT`; this method override lets PHP parse uploaded
+  files normally.
+- `DELETE /products.php?id={id}` removes a product.
 
 Create and update return `{"product":{...}}`; delete may return HTTP 204 or a
 JSON success response. All mutations must require an authenticated admin.

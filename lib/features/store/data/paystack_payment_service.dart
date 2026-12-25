@@ -34,11 +34,11 @@ class PaystackPaymentService {
   static const _apiBaseUrl = String.fromEnvironment('PAYSTACK_API_BASE_URL');
 
   Future<PaystackCheckout> initialize({
-    required String idToken,
+    required String accessToken,
     required String currency,
     required List<({String productId, int quantity})> items,
   }) async {
-    final response = await _post('initialize', idToken, {
+    final response = await _post('initialize', accessToken, {
       'currency': currency,
       'items': [
         for (final item in items)
@@ -72,10 +72,14 @@ class PaystackPaymentService {
   }
 
   Future<PaystackVerification> verify({
-    required String idToken,
+    required String accessToken,
     required String reference,
   }) async {
-    final response = await _post('verify', idToken, {'reference': reference});
+    final response = await _post(
+      'verify',
+      accessToken,
+      {'reference': reference},
+    );
     final paid = response['paid'];
     final responseReference = response['reference'];
     final amountMinor = response['amount_minor'];
@@ -97,7 +101,7 @@ class PaystackPaymentService {
 
   Future<Map<String, dynamic>> _post(
     String endpoint,
-    String idToken,
+    String accessToken,
     Map<String, Object> body,
   ) async {
     if (_apiBaseUrl.trim().isEmpty) {
@@ -116,7 +120,7 @@ class PaystackPaymentService {
         .post(
           endpointUri,
           headers: {
-            'Authorization': 'Bearer $idToken',
+            'Authorization': 'Bearer $accessToken',
             'Content-Type': 'application/json',
             'Accept': 'application/json',
           },

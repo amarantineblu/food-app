@@ -4,12 +4,9 @@ import 'package:app_1/core/network/api_client.dart';
 import 'package:app_1/core/theme/app_theme.dart';
 import 'package:app_1/features/auth/data/auth_service.dart';
 import 'package:app_1/features/auth/presentation/pages/authenticated_page.dart';
-import 'package:app_1/features/auth/presentation/pages/forgot_password_page.dart';
 import 'package:app_1/features/store/application/product_catalog_controller.dart';
 import 'package:app_1/features/store/application/store_controller.dart';
 import 'package:app_1/features/store/data/product_service.dart';
-import 'package:app_1/features/store/presentation/pages/add_food_page.dart';
-import 'package:app_1/features/store/presentation/pages/admin_panel.dart';
 import 'package:app_1/features/store/presentation/pages/all_products.dart';
 import 'package:app_1/features/store/presentation/pages/cart_page.dart';
 import 'package:app_1/features/store/presentation/pages/homepage.dart';
@@ -73,8 +70,6 @@ class App extends StatelessWidget {
               (context) => const AuthenticatedPage(
                 destination: AuthenticatedDestination.account,
               ),
-          '/forgot-password': (context) => const ForgotPassword(),
-          '/add-food': (context) => const AddFoodPage(),
           '/all-food': (context) => const AllProducts(),
           '/cart': (context) => const CartPage(),
           '/checkout':
@@ -110,6 +105,7 @@ class _AuthInitializerState extends State<_AuthInitializer> {
     _initialization = context.read<AuthService>().initialize();
   }
 
+  @override
   Widget build(BuildContext context) => FutureBuilder<void>(
     future: _initialization,
     builder: (context, snapshot) {

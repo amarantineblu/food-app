@@ -1,20 +1,18 @@
-import 'dart:typed_data';
-
 import 'package:flutter/foundation.dart';
 
 import 'package:app_1/features/store/data/product_service.dart';
-import 'package:app_1/features/store/domain/models/demo_models.dart';
+import 'package:app_1/features/store/domain/models/store_models.dart';
 
 class ProductCatalogController extends ChangeNotifier {
   ProductCatalogController({required ProductService productService})
     : _productService = productService;
 
   final ProductService _productService;
-  List<DemoProduct> _products = const [];
+  List<Product> _products = const [];
   bool _isLoading = true;
   String? _errorMessage;
 
-  List<DemoProduct> get products => List.unmodifiable(_products);
+  List<Product> get products => List.unmodifiable(_products);
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
 
@@ -53,7 +51,7 @@ class ProductCatalogController extends ChangeNotifier {
   }
 
   Future<void> updateProduct({
-    required DemoProduct product,
+    required Product product,
     Uint8List? imageBytes,
     String? imageFileName,
   }) async {

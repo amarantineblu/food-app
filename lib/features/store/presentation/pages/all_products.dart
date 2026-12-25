@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 
 import 'package:app_1/features/store/application/product_catalog_controller.dart';
 import 'package:app_1/features/store/application/store_controller.dart';
-import 'package:app_1/features/store/domain/models/demo_models.dart';
+import 'package:app_1/features/store/domain/models/store_models.dart';
 import 'package:app_1/features/store/presentation/widgets/bottom_navigation_bar.dart';
 import 'package:app_1/features/store/presentation/widgets/store_product_card.dart';
 
@@ -147,7 +147,7 @@ class _AllProductsState extends State<AllProducts> {
 
   Widget _buildProducts(
     ProductCatalogController catalog,
-    List<DemoProduct> filtered,
+    List<Product> filtered,
     int columns,
     double maxWidth,
   ) {

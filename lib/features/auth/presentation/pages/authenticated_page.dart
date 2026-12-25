@@ -27,7 +27,7 @@ class AuthenticatedPage extends StatelessWidget {
           );
         }
         final user = snapshot.data;
-        if (user == null || user.isAnonymous) {
+        if (user == null) {
           return const LoginScreen();
         }
         return switch (destination) {

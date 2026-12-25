@@ -29,7 +29,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
     super.dispose();
   }
 
-  Future<String> _requireIdToken() async {
+  Future<String> _requireAccessToken() async {
     final token = await context.read<AuthService>().getAccessToken();
     if (token == null) {
       throw StateError('Please sign in again before continuing to payment.');
@@ -55,7 +55,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
     try {
       final expectedAmountMinor = (store.cartTotal * 100).round();
       final checkout = await _paymentService.initialize(
-        idToken: await _requireIdToken(),
+        accessToken: await _requireAccessToken(),
         currency: 'USD',
         items: [
           for (final line in store.cartLines)
@@ -110,7 +110,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
 
     try {
       final verification = await _paymentService.verify(
-        idToken: await _requireIdToken(),
+        accessToken: await _requireAccessToken(),
         reference: checkout.reference,
       );
       if (!mounted) return;

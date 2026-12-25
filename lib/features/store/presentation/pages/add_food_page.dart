@@ -5,12 +5,12 @@ import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
 import 'package:app_1/features/store/application/product_catalog_controller.dart';
-import 'package:app_1/features/store/domain/models/demo_models.dart';
+import 'package:app_1/features/store/domain/models/store_models.dart';
 
 class AddFoodPage extends StatefulWidget {
   const AddFoodPage({super.key, this.product});
 
-  final DemoProduct? product;
+  final Product? product;
 
   @override
   State<AddFoodPage> createState() => _AddFoodPageState();

@@ -2,11 +2,11 @@ import 'dart:typed_data';
 
 import 'package:app_1/core/network/api_client.dart';
 import 'package:app_1/features/auth/data/auth_service.dart';
-import 'package:app_1/features/store/domain/models/demo_models.dart';
+import 'package:app_1/features/store/domain/models/store_models.dart';
 
 abstract class ProductService {
-  Future<List<DemoProduct>> getProducts();
-  Future<DemoProduct> createProduct({
+  Future<List<Product>> getProducts();
+  Future<Product> createProduct({
     required String name,
     required String description,
     required String category,
@@ -14,8 +14,8 @@ abstract class ProductService {
     Uint8List? imageBytes,
     String? imageFileName,
   });
-  Future<DemoProduct> updateProduct({
-    required DemoProduct product,
+  Future<Product> updateProduct({
+    required Product product,
     Uint8List? imageBytes,
     String? imageFileName,
   });
@@ -33,8 +33,8 @@ class PhpProductService implements ProductService {
   final AuthService _authService;
 
   @override
-  Future<List<DemoProduct>> getProducts() async {
-    final response = await _apiClient.get('/products');
+  Future<List<Product>> getProducts() async {
+    final response = await _apiClient.get('/products.php');
     final products = response['products'];
     if (products is! List) {
       throw const FormatException(
@@ -48,13 +48,13 @@ class PhpProductService implements ProductService {
               'Product entries must be JSON objects.',
             );
           }
-          return DemoProduct.fromJson(Map<String, dynamic>.from(item));
+          return Product.fromJson(Map<String, dynamic>.from(item));
         })
         .toList(growable: false);
   }
 
   @override
-  Future<DemoProduct> createProduct({
+  Future<Product> createProduct({
     required String name,
     required String description,
     required String category,
@@ -63,7 +63,7 @@ class PhpProductService implements ProductService {
     String? imageFileName,
   }) async {
     final response = await _apiClient.postMultipart(
-      '/products',
+      '/products.php',
       accessToken: await _requiredAccessToken(),
       fields: {
         'name': name,
@@ -78,15 +78,16 @@ class PhpProductService implements ProductService {
   }
 
   @override
-  Future<DemoProduct> updateProduct({
-    required DemoProduct product,
+  Future<Product> updateProduct({
+    required Product product,
     Uint8List? imageBytes,
     String? imageFileName,
   }) async {
     final response = await _apiClient.postMultipart(
-      '/products/${Uri.encodeComponent(product.id)}',
+      '/products.php',
       accessToken: await _requiredAccessToken(),
       fields: {
+        'id': product.id,
         '_method': 'PUT',
         'name': product.name,
         'description': product.description,
@@ -102,8 +103,9 @@ class PhpProductService implements ProductService {
   @override
   Future<void> deleteProduct(String productId) async {
     await _apiClient.delete(
-      '/products/${Uri.encodeComponent(productId)}',
+      '/products.php',
       accessToken: await _requiredAccessToken(),
+      queryParameters: {'id': productId},
     );
   }
 
@@ -115,13 +117,13 @@ class PhpProductService implements ProductService {
     return token;
   }
 
-  DemoProduct _parseProduct(Map<String, dynamic> response) {
+  Product _parseProduct(Map<String, dynamic> response) {
     final product = response['product'];
     if (product is! Map) {
       throw const FormatException(
         'PHP product response must include a product object.',
       );
     }
-    return DemoProduct.fromJson(Map<String, dynamic>.from(product));
+    return Product.fromJson(Map<String, dynamic>.from(product));
   }
 }

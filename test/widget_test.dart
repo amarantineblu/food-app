@@ -3,9 +3,8 @@ import 'dart:typed_data';
 import 'package:app_1/app/app.dart';
 import 'package:app_1/features/auth/data/auth_service.dart';
 import 'package:app_1/features/store/data/product_service.dart';
-import 'package:app_1/features/store/domain/models/demo_models.dart';
+import 'package:app_1/features/store/domain/models/store_models.dart';
 import 'package:app_1/features/store/presentation/pages/homepage.dart';
-import 'package:app_1/features/store/presentation/widgets/bottom_navigation_bar.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -36,7 +35,6 @@ void main() {
         const AppUser(
           email: 'jamie@example.demo',
           displayName: 'Jamie Rivera',
-          isAnonymous: false,
           isAdmin: false,
         ),
       ),
@@ -60,7 +58,6 @@ void main() {
         const AppUser(
           email: 'jamie@example.demo',
           displayName: 'Jamie Rivera',
-          isAnonymous: false,
           isAdmin: false,
         ),
       ),
@@ -139,10 +136,9 @@ void main() {
         const AppUser(
           email: 'admin@example.com',
           displayName: 'Admin',
-          isAnonymous: false,
           isAdmin: true,
         ),
-        productService: productService,
+        productService,
       ),
     );
     await tester.pumpAndSettle();
@@ -222,8 +218,8 @@ class _FakeAuthService implements AuthService {
 }
 
 class _FakeProductService implements ProductService {
-  final List<DemoProduct> products = [
-    const DemoProduct(
+  final List<Product> products = [
+    const Product(
       id: 'pasta',
       name: 'Roasted tomato pasta',
       description: 'Slow-roasted tomatoes, basil and parmesan.',
@@ -236,10 +232,10 @@ class _FakeProductService implements ProductService {
   int _nextId = 0;
 
   @override
-  Future<List<DemoProduct>> getProducts() async => List.of(products);
+  Future<List<Product>> getProducts() async => List.of(products);
 
   @override
-  Future<DemoProduct> createProduct({
+  Future<Product> createProduct({
     required String name,
     required String description,
     required String category,
@@ -247,7 +243,7 @@ class _FakeProductService implements ProductService {
     Uint8List? imageBytes,
     String? imageFileName,
   }) async {
-    final product = DemoProduct(
+    final product = Product(
       id: 'new-${++_nextId}',
       name: name,
       description: description,
@@ -262,8 +258,8 @@ class _FakeProductService implements ProductService {
   }
 
   @override
-  Future<DemoProduct> updateProduct({
-    required DemoProduct product,
+  Future<Product> updateProduct({
+    required Product product,
     Uint8List? imageBytes,
     String? imageFileName,
   }) async {

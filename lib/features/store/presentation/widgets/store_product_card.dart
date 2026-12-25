@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:app_1/features/store/domain/models/demo_models.dart';
+import 'package:app_1/features/store/domain/models/store_models.dart';
 
 class StoreProductCard extends StatelessWidget {
   const StoreProductCard({
@@ -9,7 +9,7 @@ class StoreProductCard extends StatelessWidget {
     required this.onAdd,
   });
 
-  final DemoProduct product;
+  final Product product;
   final VoidCallback onAdd;
 
   static const _ink = Color(0xFF30241F);
@@ -150,7 +150,7 @@ class StoreProductCard extends StatelessWidget {
 class _ProductImage extends StatelessWidget {
   const _ProductImage({required this.product});
 
-  final DemoProduct product;
+  final Product product;
 
   @override
   Widget build(BuildContext context) {

@@ -27,9 +27,16 @@ class ApiClient {
   final http.Client _httpClient;
   final String _baseUrl;
 
-  Future<Map<String, dynamic>> get(String path, {String? accessToken}) async {
+  Future<Map<String, dynamic>> get(
+    String path, {
+    String? accessToken,
+    Map<String, String>? queryParameters,
+  }) async {
     final response = await _httpClient
-        .get(_uri(path), headers: _headers(accessToken: accessToken))
+        .get(
+          _uri(path, queryParameters: queryParameters),
+          headers: _headers(accessToken: accessToken),
+        )
         .timeout(_timeout);
     return _decode(response);
   }
@@ -55,9 +62,13 @@ class ApiClient {
   Future<Map<String, dynamic>> delete(
     String path, {
     required String accessToken,
+    Map<String, String>? queryParameters,
   }) async {
     final response = await _httpClient
-        .delete(_uri(path), headers: _headers(accessToken: accessToken))
+        .delete(
+          _uri(path, queryParameters: queryParameters),
+          headers: _headers(accessToken: accessToken),
+        )
         .timeout(_timeout);
     return _decode(response);
   }
@@ -68,9 +79,13 @@ class ApiClient {
     required Map<String, String> fields,
     List<int>? imageBytes,
     String? imageFileName,
+    Map<String, String>? queryParameters,
   }) async {
     final request =
-        http.MultipartRequest('POST', _uri(path))
+        http.MultipartRequest(
+            'POST',
+            _uri(path, queryParameters: queryParameters),
+          )
           ..headers.addAll(_headers(accessToken: accessToken))
           ..fields.addAll(fields);
     if (imageBytes != null) {
@@ -87,7 +102,7 @@ class ApiClient {
     return _decode(await http.Response.fromStream(streamedResponse));
   }
 
-  Uri _uri(String path) {
+  Uri _uri(String path, {Map<String, String>? queryParameters}) {
     final baseUri = Uri.tryParse(_baseUrl.trim());
     if (baseUri == null ||
         !{'http', 'https'}.contains(baseUri.scheme) ||
@@ -99,7 +114,10 @@ class ApiClient {
 
     final basePath = baseUri.path.replaceAll(RegExp(r'/+$'), '');
     final endpointPath = path.replaceFirst(RegExp(r'^/+'), '');
-    return baseUri.replace(path: '$basePath/$endpointPath');
+    final uri = baseUri.replace(path: '$basePath/$endpointPath');
+    return queryParameters == null
+        ? uri
+        : uri.replace(queryParameters: queryParameters);
   }
 
   Map<String, String> _headers({String? accessToken, String? contentType}) => {
@@ -110,10 +128,14 @@ class ApiClient {
   };
 
   Map<String, dynamic> _decode(http.Response response) {
-    if (response.statusCode == 204 || response.body.trim().isEmpty) {
+    if (response.body.trim().isEmpty) {
       if (response.statusCode >= 200 && response.statusCode < 300) {
         return <String, dynamic>{};
       }
+      throw ApiException(
+        'PHP API request failed (HTTP ${response.statusCode}).',
+        statusCode: response.statusCode,
+      );
     }
 
     final Object? decoded;

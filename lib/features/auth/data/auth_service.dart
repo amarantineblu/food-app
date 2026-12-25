@@ -9,13 +9,11 @@ class AppUser {
   const AppUser({
     required this.email,
     required this.displayName,
-    required this.isAnonymous,
     required this.isAdmin,
   });
 
   final String? email;
   final String? displayName;
-  final bool isAnonymous;
   final bool isAdmin;
 
   factory AppUser.fromJson(Map<String, dynamic> json) {
@@ -26,7 +24,6 @@ class AppUser {
     return AppUser(
       email: email is String ? email : null,
       displayName: displayName is String ? displayName : null,
-      isAnonymous: false,
       isAdmin:
           adminValue == true ||
           adminValue == 1 ||

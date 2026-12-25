@@ -6,7 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:app_1/features/store/presentation/widgets/bottom_navigation_bar.dart';
 
 import 'package:app_1/features/store/application/store_controller.dart';
-import 'package:app_1/features/store/domain/models/demo_models.dart';
+import 'package:app_1/features/store/domain/models/store_models.dart';
 
 class CartPage extends StatelessWidget {
   const CartPage({super.key});
@@ -97,7 +97,7 @@ class _CartItemTile extends StatelessWidget {
     required this.onRemove,
   });
 
-  final ({DemoProduct product, int quantity}) line;
+  final ({Product product, int quantity}) line;
   final VoidCallback onIncrement;
   final VoidCallback onDecrement;
   final VoidCallback onRemove;

@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 
 import 'package:app_1/features/auth/data/auth_service.dart';
 import 'package:app_1/features/store/application/product_catalog_controller.dart';
-import 'package:app_1/features/store/domain/models/demo_models.dart';
+import 'package:app_1/features/store/domain/models/store_models.dart';
 import 'package:app_1/features/store/presentation/pages/add_food_page.dart';
 
 class AdminPanel extends StatelessWidget {
@@ -18,7 +18,7 @@ class AdminPanel extends StatelessWidget {
         actions: [
           IconButton(
             tooltip: 'Sign out',
-            onPressed: () => context.read<AuthService>().signOut(),
+            onPressed: () => _signOut(context),
             icon: const Icon(Icons.logout),
           ),
           IconButton(
@@ -39,6 +39,17 @@ class AdminPanel extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _signOut(BuildContext context) async {
+    try {
+      await context.read<AuthService>().signOut();
+    } catch (error) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Unable to sign out: $error')),
+      );
+    }
   }
 
   Widget _buildProducts(
@@ -94,7 +105,7 @@ class AdminPanel extends StatelessWidget {
 class _AdminProductTile extends StatelessWidget {
   const _AdminProductTile({required this.product});
 
-  final DemoProduct product;
+  final Product product;
 
   @override
   Widget build(BuildContext context) {
@@ -198,7 +209,7 @@ class _AdminProductTile extends StatelessWidget {
 class _ProductImage extends StatelessWidget {
   const _ProductImage({required this.product});
 
-  final DemoProduct product;
+  final Product product;
 
   @override
   Widget build(BuildContext context) {
