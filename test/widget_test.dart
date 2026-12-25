@@ -1,20 +1,22 @@
+import 'dart:typed_data';
+
 import 'package:app_1/app/app.dart';
 import 'package:app_1/features/auth/data/auth_service.dart';
-import 'package:app_1/features/store/application/store_controller.dart';
+import 'package:app_1/features/store/data/product_service.dart';
+import 'package:app_1/features/store/domain/models/demo_models.dart';
 import 'package:app_1/features/store/presentation/pages/homepage.dart';
 import 'package:app_1/features/store/presentation/widgets/bottom_navigation_bar.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:provider/provider.dart';
 
 void main() {
   testWidgets('customer can open sign in from the homepage account icon', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(_testApp());
+    await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('homepage-nav-icon')), findsOneWidget);
-    expect(find.text('Dashboard'), findsNothing);
     final navigation = tester.widget<BottomNavigationBar>(
       find.byType(BottomNavigationBar),
     );
@@ -35,9 +37,11 @@ void main() {
           email: 'jamie@example.demo',
           displayName: 'Jamie Rivera',
           isAnonymous: false,
+          isAdmin: false,
         ),
       ),
     );
+    await tester.pumpAndSettle();
 
     await tester.tap(find.byTooltip('Account'));
     await tester.pumpAndSettle();
@@ -57,9 +61,11 @@ void main() {
           email: 'jamie@example.demo',
           displayName: 'Jamie Rivera',
           isAnonymous: false,
+          isAdmin: false,
         ),
       ),
     );
+    await tester.pumpAndSettle();
 
     Navigator.of(tester.element(find.byType(HomePage))).pushNamed('/checkout');
     await tester.pumpAndSettle();
@@ -78,6 +84,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(_testApp());
+    await tester.pumpAndSettle();
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
     await tester.pumpAndSettle();
     expect(find.text('Roasted tomato pasta'), findsOneWidget);
@@ -118,7 +125,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
   });
 
-  testWidgets('demo admin can add products and manage sample users', (
+  testWidgets('admin can create, update, and delete PHP-backed products', (
     WidgetTester tester,
   ) async {
     tester.view.physicalSize = const Size(390, 844);
@@ -126,15 +133,22 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(_testApp());
-    Provider.of<DemoStore>(
-      tester.element(find.byType(BottomNavigationBarWidget)),
-      listen: false,
-    ).setCurrentUserEmail('admin@appetit.demo');
-    await tester.pump();
-    await tester.tap(find.byKey(const Key('admin-nav-icon')));
+    final productService = _FakeProductService();
+    await tester.pumpWidget(
+      _testApp(
+        const AppUser(
+          email: 'admin@example.com',
+          displayName: 'Admin',
+          isAnonymous: false,
+          isAdmin: true,
+        ),
+        productService: productService,
+      ),
+    );
     await tester.pumpAndSettle();
-    expect(find.text('DEMO MODE · NOT SECURE OR PERSISTENT'), findsOneWidget);
+    await tester.tap(find.byTooltip('Account'));
+    await tester.pumpAndSettle();
+    expect(find.text('Manage products'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Add product'));
     await tester.pumpAndSettle();
@@ -148,17 +162,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Demo aioli'), findsOneWidget);
 
-    await tester.tap(find.text('Users'));
+    await tester.tap(find.text('Edit').last);
     await tester.pumpAndSettle();
-    expect(find.text('jamie@example.demo'), findsOneWidget);
-    expect(tester.widget<Switch>(find.byType(Switch).at(1)).value, isTrue);
-    await tester.tap(find.byType(Switch).at(1));
+    await tester.enterText(find.byType(TextFormField).at(0), 'Edited aioli');
+    await tester.tap(find.text('Save changes'));
     await tester.pumpAndSettle();
-    expect(tester.widget<Switch>(find.byType(Switch).at(1)).value, isFalse);
+    expect(find.text('Edited aioli'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Delete product').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Edited aioli'), findsNothing);
   });
 }
 
-App _testApp([AppUser? user]) => App(authService: _FakeAuthService(user));
+App _testApp([AppUser? user, _FakeProductService? productService]) => App(
+  authService: _FakeAuthService(user),
+  productService: productService ?? _FakeProductService(),
+);
 
 class _FakeAuthService implements AuthService {
   const _FakeAuthService(this.currentUser);
@@ -167,10 +189,16 @@ class _FakeAuthService implements AuthService {
   final AppUser? currentUser;
 
   @override
+  bool get isInitialized => true;
+
+  @override
   Stream<AppUser?> get user => Stream<AppUser?>.value(currentUser);
 
   @override
-  Future<String?> getIdToken() async =>
+  Future<void> initialize() async {}
+
+  @override
+  Future<String?> getAccessToken() async =>
       currentUser == null ? null : 'test-token';
 
   @override
@@ -188,4 +216,68 @@ class _FakeAuthService implements AuthService {
     required String email,
     required String password,
   }) async => throw UnimplementedError();
+
+  @override
+  void dispose() {}
+}
+
+class _FakeProductService implements ProductService {
+  final List<DemoProduct> products = [
+    const DemoProduct(
+      id: 'pasta',
+      name: 'Roasted tomato pasta',
+      description: 'Slow-roasted tomatoes, basil and parmesan.',
+      category: 'Comfort',
+      price: 14.50,
+      image: 'assets/images/pexels-yente-van-eynde-1263034-2403391.jpg',
+    ),
+  ];
+
+  int _nextId = 0;
+
+  @override
+  Future<List<DemoProduct>> getProducts() async => List.of(products);
+
+  @override
+  Future<DemoProduct> createProduct({
+    required String name,
+    required String description,
+    required String category,
+    required double price,
+    Uint8List? imageBytes,
+    String? imageFileName,
+  }) async {
+    final product = DemoProduct(
+      id: 'new-${++_nextId}',
+      name: name,
+      description: description,
+      category: category,
+      price: price,
+      image: '',
+      imageBytes: imageBytes,
+      imageFileName: imageFileName,
+    );
+    products.insert(0, product);
+    return product;
+  }
+
+  @override
+  Future<DemoProduct> updateProduct({
+    required DemoProduct product,
+    Uint8List? imageBytes,
+    String? imageFileName,
+  }) async {
+    final updatedProduct = product.copyWith(
+      imageBytes: imageBytes,
+      imageFileName: imageFileName,
+    );
+    final index = products.indexWhere((item) => item.id == product.id);
+    products[index] = updatedProduct;
+    return updatedProduct;
+  }
+
+  @override
+  Future<void> deleteProduct(String productId) async {
+    products.removeWhere((product) => product.id == productId);
+  }
 }

@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import 'package:app_1/features/store/presentation/widgets/bottom_navigation_bar.dart';
+import 'package:app_1/features/store/application/product_catalog_controller.dart';
 import 'package:app_1/features/store/application/store_controller.dart';
+import 'package:app_1/features/store/domain/models/demo_models.dart';
+import 'package:app_1/features/store/presentation/widgets/bottom_navigation_bar.dart';
 import 'package:app_1/features/store/presentation/widgets/store_product_card.dart';
 
 class AllProducts extends StatefulWidget {
@@ -17,9 +19,6 @@ class _AllProductsState extends State<AllProducts> {
   String _query = '';
   String _category = 'All';
 
-    void _open(String route) => Navigator.pushNamed(context, route);
-
-
   @override
   void dispose() {
     _searchController.dispose();
@@ -29,12 +28,13 @@ class _AllProductsState extends State<AllProducts> {
   @override
   Widget build(BuildContext context) {
     final store = context.watch<DemoStore>();
+    final catalog = context.watch<ProductCatalogController>();
     final categories = [
       'All',
-      ...store.products.map((item) => item.category).toSet(),
+      ...catalog.products.map((item) => item.category).toSet(),
     ];
     final filtered =
-        store.products.where((product) {
+        catalog.products.where((product) {
           final matchesCategory =
               _category == 'All' || product.category == _category;
           final query = _query.trim().toLowerCase();
@@ -126,45 +126,12 @@ class _AllProductsState extends State<AllProducts> {
                       ),
                       const SizedBox(height: 12),
                       Expanded(
-                        child:
-                            filtered.isEmpty
-                                ? const _EmptyMenu()
-                                : GridView.builder(
-                                  itemCount: filtered.length,
-                                  gridDelegate:
-                                      SliverGridDelegateWithFixedCrossAxisCount(
-                                        crossAxisCount: columns,
-                                        crossAxisSpacing: 14,
-                                        mainAxisSpacing: 14,
-                                        childAspectRatio:
-                                            constraints.maxWidth < 380
-                                                ? 0.62
-                                                : 0.72,
-                                      ),
-                                  itemBuilder: (context, index) {
-                                    final product = filtered[index];
-                                    return StoreProductCard(
-                                      product: product,
-                                      onAdd: () {
-                                        context.read<DemoStore>().addToCart(
-                                          product,
-                                        );
-                                        ScaffoldMessenger.of(context)
-                                          ..hideCurrentSnackBar()
-                                          ..showSnackBar(
-                                            SnackBar(
-                                              content: Text(
-                                                '${product.name} added to cart',
-                                              ),
-                                              duration: const Duration(
-                                                seconds: 1,
-                                              ),
-                                            ),
-                                          );
-                                      },
-                                    );
-                                  },
-                                ),
+                        child: _buildProducts(
+                          catalog,
+                          filtered,
+                          columns,
+                          constraints.maxWidth,
+                        ),
                       ),
                     ],
                   ),
@@ -174,9 +141,59 @@ class _AllProductsState extends State<AllProducts> {
           ),
         ),
       ),
-      bottomNavigationBar: BottomNavigationBarWidget(
-        currentIndex: 1
+      bottomNavigationBar: BottomNavigationBarWidget(currentIndex: 1),
+    );
+  }
+
+  Widget _buildProducts(
+    ProductCatalogController catalog,
+    List<DemoProduct> filtered,
+    int columns,
+    double maxWidth,
+  ) {
+    if (catalog.isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (catalog.errorMessage != null) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(catalog.errorMessage!),
+            TextButton(
+              onPressed: catalog.loadProducts,
+              child: const Text('Retry'),
+            ),
+          ],
+        ),
+      );
+    }
+    if (filtered.isEmpty) return const _EmptyMenu();
+    return GridView.builder(
+      itemCount: filtered.length,
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: columns,
+        crossAxisSpacing: 14,
+        mainAxisSpacing: 14,
+        childAspectRatio: maxWidth < 380 ? 0.62 : 0.72,
       ),
+      itemBuilder: (context, index) {
+        final product = filtered[index];
+        return StoreProductCard(
+          product: product,
+          onAdd: () {
+            context.read<DemoStore>().addToCart(product);
+            ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(
+                SnackBar(
+                  content: Text('${product.name} added to cart'),
+                  duration: const Duration(seconds: 1),
+                ),
+              );
+          },
+        );
+      },
     );
   }
 }

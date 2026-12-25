@@ -30,7 +30,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
   }
 
   Future<String> _requireIdToken() async {
-    final token = await context.read<AuthService>().getIdToken();
+    final token = await context.read<AuthService>().getAccessToken();
     if (token == null) {
       throw StateError('Please sign in again before continuing to payment.');
     }

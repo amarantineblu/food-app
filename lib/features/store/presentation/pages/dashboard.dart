@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:app_1/features/auth/data/auth_service.dart';
+import 'package:app_1/features/store/application/product_catalog_controller.dart';
 import 'package:app_1/features/store/application/store_controller.dart';
 
 class DashboardPage extends StatelessWidget {
@@ -12,6 +13,8 @@ class DashboardPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final store = context.watch<DemoStore>();
+    final productCount =
+        context.watch<ProductCatalogController>().products.length;
     final size = MediaQuery.sizeOf(context);
     final columns = size.width >= 760 ? 3 : 1;
     final name = user.displayName?.trim();
@@ -70,7 +73,7 @@ class DashboardPage extends StatelessWidget {
                     ),
                     _DashboardStat(
                       label: 'Dishes to explore',
-                      value: '${store.products.length}',
+                      value: '$productCount',
                       icon: Icons.restaurant_menu,
                     ),
                   ],

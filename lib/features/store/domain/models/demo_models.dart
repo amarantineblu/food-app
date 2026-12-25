@@ -1,7 +1,6 @@
 import 'dart:typed_data';
 
 class DemoProduct {
-  //Constructor
   const DemoProduct({
     required this.id,
     required this.name,
@@ -10,9 +9,9 @@ class DemoProduct {
     required this.price,
     required this.image,
     this.imageBytes,
+    this.imageFileName,
   });
 
-  // Properties
   final String id;
   final String name;
   final String description;
@@ -20,6 +19,33 @@ class DemoProduct {
   final double price;
   final String image;
   final Uint8List? imageBytes;
+  final String? imageFileName;
+
+  factory DemoProduct.fromJson(Map<String, dynamic> json) {
+    final id = json['id'];
+    final price = json['price'];
+    final image = json['image_url'] ?? json['image'];
+    if ((id is! String && id is! num) ||
+        json['name'] is! String ||
+        json['description'] is! String ||
+        json['category'] is! String ||
+        (price is! num && price is! String)) {
+      throw const FormatException('PHP returned an invalid product.');
+    }
+    final parsedPrice =
+        price is num ? price.toDouble() : double.tryParse(price);
+    if (parsedPrice == null) {
+      throw const FormatException('PHP returned an invalid product price.');
+    }
+    return DemoProduct(
+      id: id.toString(),
+      name: json['name'] as String,
+      description: json['description'] as String,
+      category: json['category'] as String,
+      price: parsedPrice,
+      image: image is String ? image : '',
+    );
+  }
 
   DemoProduct copyWith({
     String? name,
@@ -28,6 +54,7 @@ class DemoProduct {
     double? price,
     String? image,
     Uint8List? imageBytes,
+    String? imageFileName,
   }) {
     return DemoProduct(
       id: id,
@@ -37,24 +64,9 @@ class DemoProduct {
       price: price ?? this.price,
       image: image ?? this.image,
       imageBytes: imageBytes ?? this.imageBytes,
+      imageFileName: imageFileName ?? this.imageFileName,
     );
   }
-}
-
-class DemoUser {
-  DemoUser({
-    required this.name,
-    required this.email,
-    required this.role,
-    this.isActive = true,
-  });
-
-  final String name;
-  final String email;
-  String role;
-  bool isActive;
-
-
 }
 
 class DemoOrderLine {

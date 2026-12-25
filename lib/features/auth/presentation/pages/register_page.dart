@@ -1,13 +1,7 @@
-// import 'package:firebase_auth/firebase_auth.dart';
-// import 'package:flutter/foundation.dart';
-import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:app_1/features/auth/data/auth_service.dart';
-import 'package:app_1/features/store/application/store_controller.dart';
-import 'package:http/http.dart' as http;
-
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
@@ -40,39 +34,22 @@ class _RegisterPageState extends State<RegisterPage> {
     });
 
     try {
-
-      if (!mounted) return;
-        debugPrint('Hello world');
-      final user = await context.read<AuthService>().register(
+      await context.read<AuthService>().register(
         name: _nameController.text,
         email: _emailController.text,
         password: _passwordController.text,
       );
-
-      // debugPrint('STATUS CODE: ${response.statusCode}');
-      // debugPrint(response.body);
-      // final responseData = jsonDecode(response.body);
       if (!mounted) return;
-      context.read<DemoStore>().setCurrentUserEmail(
-          user.email ?? ''
+      Navigator.of(context).pop();
+    } catch (error) {
+      if (!mounted) return;
+      setState(
+        () =>
+            _errorMessage = error.toString().replaceFirst(
+              RegExp(r'^(Exception: |Bad state: )'),
+              '',
+            ),
       );
-        Navigator.of(context).pop();
-      // context.read<DemoStore>().setCurrentUserEmail(user.email ?? '');
-      // Navigator.of(context).pop();
-    }
-    // on FirebaseAuthException catch (error) {
-    //   if (!mounted) return;
-    //   final message = switch (error.code) {
-    //     'email-already-in-use' => 'An account already uses this email.',
-    //     'invalid-email' => 'Enter a valid email address.',
-    //     'weak-password' => 'Choose a stronger password.',
-    //     _ => error.message ?? 'Unable to create your account.',
-    //   };
-    //   setState(() => _errorMessage = message);
-    // }
-    catch (error) {
-      if (!mounted) return;
-      setState(() => _errorMessage = 'Unable to create your account: $error');
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
     }

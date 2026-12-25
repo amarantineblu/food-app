@@ -162,6 +162,14 @@ class _ProductImage extends StatelessWidget {
       );
     }
     if (product.image.isEmpty) return const _ImagePlaceholder();
+    final uri = Uri.tryParse(product.image);
+    if (uri != null && {'http', 'https'}.contains(uri.scheme)) {
+      return Image.network(
+        product.image,
+        fit: BoxFit.contain,
+        errorBuilder: (context, error, stackTrace) => const _ImagePlaceholder(),
+      );
+    }
     return Image.asset(
       product.image,
       fit: BoxFit.contain,

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:app_1/features/store/presentation/widgets/bottom_navigation_bar.dart';
+import 'package:app_1/features/store/application/product_catalog_controller.dart';
 import 'package:app_1/features/store/application/store_controller.dart';
 import 'package:app_1/features/store/presentation/widgets/store_product_card.dart';
 
@@ -25,14 +26,15 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     final store = context.watch<DemoStore>();
+    final catalog = context.watch<ProductCatalogController>();
     final categories = [
       'All',
-      ...store.products.map((item) => item.category).toSet(),
+      ...catalog.products.map((item) => item.category).toSet(),
     ];
     final products =
         _selectedCategory == 'All'
-            ? store.products
-            : store.products
+            ? catalog.products
+            : catalog.products
                 .where((product) => product.category == _selectedCategory)
                 .toList();
     return Scaffold(
@@ -92,55 +94,73 @@ class _HomePageState extends State<HomePage> {
                             ),
                           ),
                           const SizedBox(height: 18),
-                          LayoutBuilder(
-                            builder: (context, gridConstraints) {
-                              final columns =
-                                  gridConstraints.maxWidth >= 1000
-                                      ? 4
-                                      : gridConstraints.maxWidth >= 650
-                                      ? 3
-                                      : 2;
-                              return GridView.builder(
-                                shrinkWrap: true,
-                                physics: const NeverScrollableScrollPhysics(),
-                                itemCount: products.length,
-                                gridDelegate:
-                                    SliverGridDelegateWithFixedCrossAxisCount(
-                                      crossAxisCount: columns,
-                                      crossAxisSpacing: 14,
-                                      mainAxisSpacing: 14,
-                                      childAspectRatio:
-                                          gridConstraints.maxWidth < 380
-                                              ? 0.62
-                                              : 0.72,
-                                    ),
-                                itemBuilder: (context, index) {
-                                  final product = products[index];
-                                  return StoreProductCard(
-                                    product: product,
-                                    onAdd: () {
-                                      context.read<DemoStore>().addToCart(
-                                        product,
-                                      );
-                                      ScaffoldMessenger.of(context)
-                                        ..hideCurrentSnackBar()
-                                        ..showSnackBar(
-                                          SnackBar(
-                                            content: Text(
-                                              '${product.name} added to cart',
-                                            ),
-                                            duration: const Duration(
-                                              seconds: 1,
-                                            ),
-                                          ),
+                          if (catalog.isLoading)
+                            const Padding(
+                              padding: EdgeInsets.all(32),
+                              child: Center(child: CircularProgressIndicator()),
+                            )
+                          else if (catalog.errorMessage != null)
+                            Center(
+                              child: Column(
+                                children: [
+                                  Text(catalog.errorMessage!),
+                                  TextButton(
+                                    onPressed: catalog.loadProducts,
+                                    child: const Text('Retry'),
+                                  ),
+                                ],
+                              ),
+                            )
+                          else if (products.isNotEmpty)
+                            LayoutBuilder(
+                              builder: (context, gridConstraints) {
+                                final columns =
+                                    gridConstraints.maxWidth >= 1000
+                                        ? 4
+                                        : gridConstraints.maxWidth >= 650
+                                        ? 3
+                                        : 2;
+                                return GridView.builder(
+                                  shrinkWrap: true,
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  itemCount: products.length,
+                                  gridDelegate:
+                                      SliverGridDelegateWithFixedCrossAxisCount(
+                                        crossAxisCount: columns,
+                                        crossAxisSpacing: 14,
+                                        mainAxisSpacing: 14,
+                                        childAspectRatio:
+                                            gridConstraints.maxWidth < 380
+                                                ? 0.62
+                                                : 0.72,
+                                      ),
+                                  itemBuilder: (context, index) {
+                                    final product = products[index];
+                                    return StoreProductCard(
+                                      product: product,
+                                      onAdd: () {
+                                        context.read<DemoStore>().addToCart(
+                                          product,
                                         );
-                                    },
-                                  );
-                                },
-                              );
-                            },
-                          ),
-                          if (products.isEmpty)
+                                        ScaffoldMessenger.of(context)
+                                          ..hideCurrentSnackBar()
+                                          ..showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                '${product.name} added to cart',
+                                              ),
+                                              duration: const Duration(
+                                                seconds: 1,
+                                              ),
+                                            ),
+                                          );
+                                      },
+                                    );
+                                  },
+                                );
+                              },
+                            )
+                          else
                             const Padding(
                               padding: EdgeInsets.all(32),
                               child: Center(

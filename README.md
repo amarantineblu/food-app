@@ -1,123 +1,100 @@
 # Appetit
 
-A responsive Flutter food storefront. Layouts adapt from phones to desktop
-screens, product photos use cover-fit containers to preserve their proportions,
-and the menu can be filtered and searched.
+A responsive Flutter food storefront with PHP authentication, a PHP-backed
+product catalog, and Paystack checkout.
 
-## Source structure
+## Run locally
 
-```text
-lib/
-  main.dart                         # Firebase bootstrap and app launch
-  app/
-    app.dart                        # App composition, providers, route table
-  core/
-    constants/                      # App-wide immutable constants
-    theme/                          # Shared Material theme
-  features/
-    auth/
-      data/                         # Auth service and request models
-      presentation/pages/           # Login, registration, password recovery
-    catalog/
-      data/                         # Existing PHP/Firebase catalog integrations
-      presentation/pages/
-      presentation/widgets/
-    onboarding/
-      presentation/pages/
-      presentation/widgets/
-    store/
-      application/                  # Store/cart/order state controller
-      domain/models/                # Product, user and order models
-      presentation/pages/           # Storefront, cart, checkout and admin
-      presentation/widgets/
-  firebase_options.dart             # Generated Firebase platform options
-```
-
-Keep screens and widgets inside their feature. Put shared app setup, theme and
-constants in `app/` or `core/`; place feature-specific state and models in that
-feature. Prefer `package:app_1/...` imports between features over fragile
-relative paths.
-
-## Run
+The default API URL targets XAMPP running on the Android emulator:
+`http://10.0.2.2/food_api/api`. Override it for a physical device, web, or a
+different server:
 
 ```sh
 flutter pub get
-flutter run --dart-define=PAYSTACK_API_BASE_URL=https://your-domain.example/api/payments
+flutter run \
+  --dart-define=API_BASE_URL=http://10.0.2.2/food_api/api \
+  --dart-define=PAYSTACK_API_BASE_URL=https://your-domain.example/api/payments
 ```
 
-Firebase initialization is still configured in `lib/main.dart`. Provide valid
-Firebase platform configuration and enable Email/Password sign-in before
-running on a new project or device.
+For a physical phone, use the computer's LAN IP instead of `10.0.2.2`. Use
+HTTPS for production; cleartext HTTP is enabled only in Android debug builds.
+The Paystack secret key belongs only on the PHP server.
 
-## Install on Android
+## PHP API contract
 
-The Android launcher icon and installed app name are branded as Appetit. To
-regenerate the icon after changing its source images:
+The Flutter client expects JSON responses and sends JSON unless the endpoint
+uploads a product image. Authenticated endpoints receive
+`Authorization: Bearer <access_token>`.
 
-```sh
-dart run flutter_launcher_icons
-```
+### Authentication
 
-Build an installable debug APK with:
-
-```sh
-flutter build apk --debug
-```
-
-The APK is written to `build/app/outputs/flutter-apk/app-debug.apk`.
-
-## Demo features
-
-- Browse products and add/remove quantities in the shopping cart.
-- Add products to a cart without an account; sign in is required to pay.
-- Pay with Paystack and review orders after the PHP API verifies payment.
-- Open **Admin** to add, edit, or remove products, adjust sample user roles and
-  account status, and change order statuses.
-- Product thumbnails preserve the full image with `BoxFit.contain`; hero and
-  onboarding backgrounds use `BoxFit.cover` to preserve proportions while
-  filling their frames.
-
-**Important:** The storefront, cart, and order history use in-memory demo data;
-changes disappear when the app restarts. The admin panel is a demo and must be
-protected by server-side authorization before production use.
-
-## Connecting a backend
-
-The Paystack secret key must stay on the PHP server. The app sends requests to
-`PAYSTACK_API_BASE_URL/initialize` and `/verify`, authenticated with a Firebase
-ID token in the `Authorization: Bearer ...` header.
-
-`POST /initialize` receives:
+- `POST /login.php` accepts `{"email":"...","password":"..."}`.
+- `POST /register.php` accepts `{"name":"...","email":"...","password":"..."}`.
+- Both return an access token and the authenticated user. Registration should
+  return HTTP 201; login should return HTTP 200.
 
 ```json
 {
-  "currency": "USD",
-  "items": [{"product_id": "pasta", "quantity": 2}]
+  "access_token": "server-issued-token",
+  "user": {
+    "email": "customer@example.com",
+    "full_name": "A Customer",
+    "is_admin": false
+  }
 }
 ```
 
-The PHP server must verify the Firebase ID token, calculate prices from its own
-trusted catalog, initialize the Paystack transaction, and return:
+Tokens are stored using platform secure storage and sent to the PHP API for
+product changes and payment requests. The server must validate every token and
+must enforce admin permissions itself; client-side role checks are only for UI.
 
-```json
-{
-  "authorization_url": "https://checkout.paystack.com/...",
-  "reference": "server-generated-reference",
-  "amount_minor": 2900,
-  "currency": "USD"
-}
+### Products
+
+- `GET /products` returns `{"products":[...]}`. Each product has `id`, `name`,
+  `description`, `category`, `price`, and `image_url`.
+- `POST /products` creates a product using `multipart/form-data` fields
+  `name`, `description`, `category`, and `price`; an optional uploaded image
+  uses the `image` field.
+- `POST /products/{id}` updates a product using the same multipart fields and
+  `_method=PUT`; this method override lets PHP parse uploaded files normally.
+- `DELETE /products/{id}` removes a product.
+
+Create and update return `{"product":{...}}`; delete may return HTTP 204 or a
+JSON success response. All mutations must require an authenticated admin.
+Store uploaded images outside the public source tree and return a stable
+`image_url` that the app can load.
+
+### Paystack
+
+Set `PAYSTACK_API_BASE_URL` to your PHP payment API. The app posts to
+`/initialize` and `/verify` with the same bearer token. Initialize accepts the
+currency and product IDs/quantities; the PHP server must calculate totals from
+its own product database, initialize Paystack, and return the authorization
+URL, reference, amount in minor units, and currency. Verify must re-check the
+reference directly with Paystack and return the confirmed payment details.
+
+The app only opens checkout from an authenticated route and refuses payment
+without an access token. The PHP server must still validate the token and
+payment independently. The current order history is in memory; persistent order
+creation is not part of this client-side product CRUD contract.
+
+## Project layout
+
+```text
+lib/
+  app/                         # App composition and routes
+  core/network/                # Shared PHP API client
+  features/
+    auth/data/                 # PHP auth and secure session
+    store/application/         # Cart, order, and product catalog state
+    store/data/                # PHP product and Paystack services
+    store/domain/models/       # Product, cart, and order models
+    store/presentation/        # Storefront, checkout, and admin screens
 ```
-
-`POST /verify` receives `{"reference":"server-generated-reference"}`. The PHP
-server must verify the Firebase token again, bind the reference to that user,
-verify the reference directly with Paystack, and return
-`{"paid":true,"reference":"...","amount_minor":2900,"currency":"USD"}` only when
-the verified amount and currency match the initialized transaction. The app
-creates an order only after this verification succeeds. Never return or embed
-the Paystack secret key in the Flutter app, and never trust client-sent prices.
 
 ## Tests
 
 ```sh
+flutter analyze
 flutter test
 ```

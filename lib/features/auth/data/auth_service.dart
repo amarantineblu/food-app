@@ -1,8 +1,9 @@
-
 import 'dart:async';
 import 'dart:convert';
-import 'package:http/http.dart' as http;
-import 'package:material_ui/material_ui.dart';
+
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
+import 'package:app_1/core/network/api_client.dart';
 
 class AppUser {
   const AppUser({
@@ -16,37 +17,64 @@ class AppUser {
   final String? displayName;
   final bool isAnonymous;
   final bool isAdmin;
+
+  factory AppUser.fromJson(Map<String, dynamic> json) {
+    final email = json['email'];
+    final displayName =
+        json['full_name'] ?? json['name'] ?? json['display_name'];
+    final adminValue = json['is_admin'] ?? json['isAdmin'] ?? json['role'];
+    return AppUser(
+      email: email is String ? email : null,
+      displayName: displayName is String ? displayName : null,
+      isAnonymous: false,
+      isAdmin:
+          adminValue == true ||
+          adminValue == 1 ||
+          adminValue == '1' ||
+          (adminValue is String && adminValue.toLowerCase() == 'admin'),
+    );
+  }
+
+  Map<String, Object?> toJson() => {
+    'email': email,
+    'display_name': displayName,
+    'is_admin': isAdmin,
+  };
 }
 
 abstract class AuthService {
   Stream<AppUser?> get user;
   AppUser? get currentUser;
+  bool get isInitialized;
 
-  Future<AppUser> signIn({
-    required String email,
-    required String password,
-  });
-
+  Future<void> initialize();
+  Future<AppUser> signIn({required String email, required String password});
   Future<AppUser> register({
     required String name,
     required String email,
     required String password,
   });
-
-  Future<String?> getIdToken();
+  Future<String?> getAccessToken();
   Future<void> signOut();
+  void dispose();
 }
 
 class PhpAuthService implements AuthService {
-  PhpAuthService();
+  PhpAuthService({required ApiClient apiClient, FlutterSecureStorage? storage})
+    : _apiClient = apiClient,
+      _storage = storage ?? const FlutterSecureStorage();
 
-  static const String baseUrl =
-      'http://10.0.2.2/food_api/api';
+  static const _sessionKey = 'appetit.auth.session';
+
+  final ApiClient _apiClient;
+  final FlutterSecureStorage _storage;
+  final StreamController<AppUser?> _userController =
+      StreamController<AppUser?>.broadcast();
 
   AppUser? _currentUser;
-
-  final StreamController<AppUser?> _userController =
-  StreamController<AppUser?>.broadcast();
+  String? _accessToken;
+  Future<void>? _initialization;
+  bool _isInitialized = false;
 
   @override
   Stream<AppUser?> get user => _userController.stream;
@@ -55,70 +83,52 @@ class PhpAuthService implements AuthService {
   AppUser? get currentUser => _currentUser;
 
   @override
+  bool get isInitialized => _isInitialized;
+
+  @override
+  Future<void> initialize() async {
+    try {
+      await (_initialization ??= _restoreSession());
+    } catch (_) {
+      _initialization = null;
+      rethrow;
+    }
+  }
+
+  Future<void> _restoreSession() async {
+    final storedSession = await _storage.read(key: _sessionKey);
+    if (storedSession != null) {
+      try {
+        final decoded = jsonDecode(storedSession);
+        if (decoded is Map &&
+            decoded['access_token'] is String &&
+            (decoded['access_token'] as String).isNotEmpty &&
+            decoded['user'] is Map) {
+          _accessToken = decoded['access_token'] as String;
+          _currentUser = AppUser.fromJson(
+            Map<String, dynamic>.from(decoded['user'] as Map),
+          );
+        } else {
+          await _storage.delete(key: _sessionKey);
+        }
+      } on FormatException {
+        await _storage.delete(key: _sessionKey);
+      }
+    }
+    _isInitialized = true;
+    _userController.add(_currentUser);
+  }
+
+  @override
   Future<AppUser> signIn({
     required String email,
     required String password,
   }) async {
-
-    try {
-      debugPrint('STEP 1: Sending login request');
-
-      final response = await http.post(
-        Uri.parse('$baseUrl/login.php'),
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-        },
-        body: jsonEncode({
-          'email': email,
-          'password': password,
-        }),
-      );
-
-      debugPrint('STEP 2: Request completed');
-      debugPrint('STATUS CODE: ${response.statusCode}');
-      debugPrint('RAW RESPONSE: ${response.body}');
-
-      final data = jsonDecode(response.body);
-
-      debugPrint('STEP 3: JSON decoded');
-      debugPrint('SUCCESS: ${data['success']}');
-      debugPrint('MESSAGE: ${data['message']}');
-      debugPrint('DATA TYPE: ${data['success'].runtimeType}');
-
-      if (response.statusCode == 200 &&
-          data['success'] == true) {
-
-        debugPrint('STEP 4: Login successful');
-
-        final userData = data['user'];
-
-        _currentUser = AppUser(
-          email: userData['email'],
-          displayName: userData['full_name'],
-          isAnonymous: false,
-          isAdmin: userData['is_admin'] == true ||
-              userData['is_admin'].toString() == '1',
-        );
-
-        _userController.add(_currentUser);
-
-        return _currentUser!;
-      }
-
-      debugPrint('LOGIN FAILED: ${data['message']}');
-
-      throw Exception(
-        data['message'] ?? 'Unable to sign in',
-      );
-
-    } catch (e, stackTrace) {
-
-      debugPrint('SIGN IN ERROR: $e');
-      debugPrint('STACK TRACE: $stackTrace');
-
-      rethrow;
-    }
+    final response = await _apiClient.post(
+      '/login.php',
+      body: {'email': email.trim(), 'password': password},
+    );
+    return _saveSession(response);
   }
 
   @override
@@ -127,49 +137,50 @@ class PhpAuthService implements AuthService {
     required String email,
     required String password,
   }) async {
-    final response = await http.post(
-      Uri.parse('$baseUrl/register.php'),
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: jsonEncode({
-        'name': name.trim(),
-        'email': email.trim(),
-        'password': password,
-      }),
+    final response = await _apiClient.post(
+      '/register.php',
+      body: {'name': name.trim(), 'email': email.trim(), 'password': password},
     );
+    return _saveSession(response);
+  }
 
-    final data = jsonDecode(response.body);
-
-    if (response.statusCode == 201 && data['success'] == true) {
-      final userData = data['user'];
-
-      _currentUser = AppUser(
-        email: userData['email'],
-        displayName: userData['full_name'],
-        isAnonymous: false,
-        isAdmin: false,
+  Future<AppUser> _saveSession(Map<String, dynamic> response) async {
+    final token = response['access_token'] ?? response['token'];
+    final userData = response['user'];
+    if (token is! String || token.isEmpty || userData is! Map) {
+      throw const FormatException(
+        'PHP auth response must include an access token and user object.',
       );
-
-      _userController.add(_currentUser);
-
-      return _currentUser!;
     }
 
-    throw Exception(
-      data['message'] ?? 'Unable to register. Please try again.',
+    final user = AppUser.fromJson(Map<String, dynamic>.from(userData));
+    await _storage.write(
+      key: _sessionKey,
+      value: jsonEncode({'access_token': token, 'user': user.toJson()}),
     );
+    _accessToken = token;
+    _currentUser = user;
+    _isInitialized = true;
+    _userController.add(user);
+    return user;
   }
 
   @override
-  Future<String?> getIdToken() async {
-    // PHP token authentication has not been implemented yet.
-    return null;
+  Future<String?> getAccessToken() async {
+    await initialize();
+    return _accessToken;
   }
 
   @override
   Future<void> signOut() async {
+    await _storage.delete(key: _sessionKey);
+    _accessToken = null;
     _currentUser = null;
     _userController.add(null);
+  }
+
+  @override
+  void dispose() {
+    _userController.close();
   }
 }

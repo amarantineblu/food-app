@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
-import 'package:app_1/features/store/application/store_controller.dart';
+import 'package:app_1/features/store/application/product_catalog_controller.dart';
 import 'package:app_1/features/store/domain/models/demo_models.dart';
 
 class AddFoodPage extends StatefulWidget {
@@ -31,7 +31,9 @@ class _AddFoodPageState extends State<AddFoodPage> {
   final _priceController = TextEditingController();
   String? _category;
   Uint8List? _imageBytes;
+  String? _imageFileName;
   bool _isSaving = false;
+  String? _errorMessage;
 
   @override
   void initState() {
@@ -57,46 +59,70 @@ class _AddFoodPageState extends State<AddFoodPage> {
   }
 
   Future<void> _pickImage() async {
-    final picked = await ImagePicker().pickImage(
-      source: ImageSource.gallery,
-      imageQuality: 85,
-      maxWidth: 1400,
-    );
-    if (picked == null) return;
-    final bytes = await picked.readAsBytes();
-    if (!mounted) return;
-    setState(() => _imageBytes = bytes);
+    try {
+      final picked = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 85,
+        maxWidth: 1400,
+      );
+      if (picked == null) return;
+      final bytes = await picked.readAsBytes();
+      if (!mounted) return;
+      setState(() {
+        _imageBytes = bytes;
+        _imageFileName = picked.name;
+        _errorMessage = null;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(
+        () => _errorMessage = 'Unable to read the selected image: $error',
+      );
+    }
   }
 
   Future<void> _saveProduct() async {
     if (!_formKey.currentState!.validate()) return;
-    setState(() => _isSaving = true);
-    final store = context.read<DemoStore>();
-    final name = _nameController.text.trim();
-    final description = _descriptionController.text.trim();
-    final category = _category!;
-    final price = double.parse(_priceController.text.trim());
-    if (widget.product == null) {
-      store.addProduct(
-        name: name,
-        description: description,
-        category: category,
-        price: price,
-        imageBytes: _imageBytes,
-      );
-    } else {
-      store.updateProduct(
-        widget.product!.copyWith(
+    setState(() {
+      _isSaving = true;
+      _errorMessage = null;
+    });
+    try {
+      final catalog = context.read<ProductCatalogController>();
+      final name = _nameController.text.trim();
+      final description = _descriptionController.text.trim();
+      final category = _category!;
+      final price = double.parse(_priceController.text.trim());
+      final product = widget.product;
+      if (product == null) {
+        await catalog.createProduct(
           name: name,
           description: description,
           category: category,
           price: price,
           imageBytes: _imageBytes,
-        ),
-      );
+          imageFileName: _imageFileName,
+        );
+      } else {
+        await catalog.updateProduct(
+          product: product.copyWith(
+            name: name,
+            description: description,
+            category: category,
+            price: price,
+          ),
+          imageBytes: _imageBytes,
+          imageFileName: _imageFileName,
+        );
+      }
+      if (!mounted) return;
+      Navigator.pop(context, true);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _errorMessage = 'Unable to save product: $error');
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
     }
-    if (!mounted) return;
-    Navigator.pop(context, true);
   }
 
   @override
@@ -201,6 +227,15 @@ class _AddFoodPageState extends State<AddFoodPage> {
                       const SizedBox(height: 20),
                       _imagePicker(),
                     ],
+                    if (_errorMessage != null) ...[
+                      const SizedBox(height: 12),
+                      Text(
+                        _errorMessage!,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 22),
                     FilledButton(
                       onPressed: _isSaving ? null : _saveProduct,
@@ -216,11 +251,6 @@ class _AddFoodPageState extends State<AddFoodPage> {
                               : Text(editing ? 'Save changes' : 'Add product'),
                     ),
                     const SizedBox(height: 8),
-                    const Text(
-                      'Demo only: product changes are stored in memory and disappear when the app restarts.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: Color(0xFF8C7E75), fontSize: 11),
-                    ),
                   ],
                 ),
               );
@@ -237,11 +267,21 @@ class _AddFoodPageState extends State<AddFoodPage> {
     if (_imageBytes != null) {
       image = Image.memory(_imageBytes!, fit: BoxFit.contain);
     } else if (currentProduct != null && currentProduct.image.isNotEmpty) {
-      image = Image.asset(
-        currentProduct.image,
-        fit: BoxFit.contain,
-        errorBuilder: (context, error, stackTrace) => const _ImagePlaceholder(),
-      );
+      final uri = Uri.tryParse(currentProduct.image);
+      image =
+          uri != null && {'http', 'https'}.contains(uri.scheme)
+              ? Image.network(
+                currentProduct.image,
+                fit: BoxFit.contain,
+                errorBuilder:
+                    (context, error, stackTrace) => const _ImagePlaceholder(),
+              )
+              : Image.asset(
+                currentProduct.image,
+                fit: BoxFit.contain,
+                errorBuilder:
+                    (context, error, stackTrace) => const _ImagePlaceholder(),
+              );
     } else {
       image = const _ImagePlaceholder();
     }
