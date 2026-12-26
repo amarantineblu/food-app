@@ -57,6 +57,8 @@ class _CheckoutPageState extends State<CheckoutPage> {
       final checkout = await _paymentService.initialize(
         accessToken: await _requireAccessToken(),
         currency: 'USD',
+        deliveryAddress: _addressController.text.trim(),
+        phone: _phoneController.text.trim(),
         items: [
           for (final line in store.cartLines)
             (productId: line.product.id, quantity: line.quantity),

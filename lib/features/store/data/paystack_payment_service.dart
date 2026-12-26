@@ -37,9 +37,13 @@ class PaystackPaymentService {
     required String accessToken,
     required String currency,
     required List<({String productId, int quantity})> items,
+    required String deliveryAddress,
+    required String phone,
   }) async {
     final response = await _post('initialize', accessToken, {
       'currency': currency,
+      'delivery_address': deliveryAddress,
+      'phone': phone,
       'items': [
         for (final item in items)
           {'product_id': item.productId, 'quantity': item.quantity},
