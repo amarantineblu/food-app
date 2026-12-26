@@ -19,7 +19,8 @@ class ApiClient {
           baseUrl ??
           const String.fromEnvironment(
             'API_BASE_URL',
-            defaultValue: 'http://10.0.2.2/food_api/api',
+            // defaultValue: 'http://10.0.2.2/food_api/api',
+            defaultValue: 'https://appetit.freehosting.dev/food_api/api/',
           );
 
   static const _timeout = Duration(seconds: 30);
